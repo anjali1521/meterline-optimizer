@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Navbar from "@/components/Navbar"; //@/ alias points to the project root in the default Next.js setup.
 import WorkloadForm from "@/components/WorkloadForm";
 export default function Home() {
@@ -6,7 +7,7 @@ export default function Home() {
 
       <Navbar />
 
-      <section className="flex flex-col items-center justify-center px-6 py-32 text-center">
+      <section className="flex flex-col items-center justify-center px-6 py-25 text-center">
 
         <h1 className="max-w-3xl text-5xl font-bold">
           Optimize Your LLM Costs.
@@ -21,13 +22,13 @@ export default function Home() {
           compromising quality.
         </p>
 
-        <button className="mt-10 rounded-lg bg-blue-600 px-8 py-4 font-semibold hover:bg-blue-500">
-          Analyze My LLM Costs
-        </button>
-        
+        <Link
+          href="/workload"
+          className="mt-10 inline-block rounded-lg bg-blue-600 px-8 py-4 font-semibold hover:bg-blue-500 transition">
+          Analyze My LLM Costs →
+        </Link>
       </section>
 
-      <WorkloadForm />
     </main>
   );
 }
