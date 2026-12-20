@@ -8,51 +8,82 @@ type Props = {
 };
 
 export default function SaveReportButton({ reportData }: Props) {
-  const [loading, setLoading] = useState(false);
+  const [reportId, setReportId] = useState("");
   const [reportUrl, setReportUrl] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [leadSaved, setLeadSaved] = useState(false);
   const [error, setError] = useState("");
 
-  async function saveReport() {
+  const [email, setEmail] = useState("");
+  const [companyName, setCompanyName] = useState("");
+  const [role, setRole] = useState("");
+  const [monthlySpendBand, setMonthlySpendBand] = useState("");
+
+  async function submitLead(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
     setLoading(true);
     setError("");
 
     try {
-      const response = await fetch("/reports", {
+      let currentReportId = reportId;
+
+      // Save the report only once.
+      if (!currentReportId) {
+        const reportResponse = await fetch("/reports", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(reportData),
+        });
+
+        const reportResult = await reportResponse.json();
+
+        if (!reportResponse.ok) {
+          throw new Error(
+            reportResult.error || "Could not generate your report."
+          );
+        }
+
+        currentReportId = reportResult.reportId;
+        setReportId(currentReportId);
+      }
+
+      // Save lead details and send the report link.
+      const leadResponse = await fetch("/api/leads", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(reportData),
+        body: JSON.stringify({
+          email,
+          companyName,
+          role,
+          monthlySpendBand,
+          reportId: currentReportId,
+        }),
       });
 
-      const responseText = await response.text();
+      const leadResult = await leadResponse.json();
 
-console.log("API response status:", response.status);
-console.log("API response body:", responseText);
-
-let result;
-
-try {
-  result = JSON.parse(responseText);
-} catch {
-  throw new Error(
-    `Invalid API response. Status: ${response.status}. Check terminal for details.`
-  );
-}
-
-if (!response.ok) {
-  throw new Error(result.error || "Unable to save report");
-}
-
-      if (!response.ok) {
-        throw new Error(result.error || "Unable to save report");
+      if (!leadResponse.ok) {
+        throw new Error(
+          leadResult.error || "Could not send your report."
+        );
       }
 
-      const fullUrl = `${window.location.origin}${result.shareUrl}`;
+      const fullUrl =
+        `${window.location.origin}/report/${currentReportId}`;
+
       setReportUrl(fullUrl);
+      setLeadSaved(true);
+
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Something went wrong"
+        err instanceof Error
+          ? err.message
+          : "Something went wrong. Please try again."
       );
     } finally {
       setLoading(false);
@@ -62,6 +93,7 @@ if (!response.ok) {
   async function copyLink() {
     try {
       await navigator.clipboard.writeText(reportUrl);
+      setError("");
     } catch {
       setError("Could not copy the link. Please copy it manually.");
     }
@@ -69,31 +101,119 @@ if (!response.ok) {
 
   return (
     <div className="mt-6 rounded-2xl border border-indigo-400/20 bg-slate-900/70 p-5">
-      <h3 className="text-lg font-semibold text-white">
-        Share your report
-      </h3>
 
-      <p className="mt-1 text-sm text-slate-400">
-        Generate a public link to view this workload cost analysis.
-      </p>
+      {!leadSaved ? (
+        <>
+          <h3 className="text-lg font-semibold text-white">
+            Get your optimization report
+          </h3>
 
-      {!reportUrl ? (
-        <button
-          onClick={saveReport}
-          disabled={loading}
-          className="mt-4 rounded-xl bg-indigo-600 px-5 py-3 font-medium text-white transition hover:bg-indigo-500 disabled:opacity-50"
-        >
-          {loading ? "Generating link..." : "Generate report URL"}
-        </button>
+          <p className="mt-1 text-sm text-slate-400">
+            Receive your saved report and shareable report link directly
+            in your inbox.
+          </p>
+
+          <form onSubmit={submitLead} className="mt-5 space-y-4">
+
+            <div>
+              <label className="mb-1 block text-sm text-slate-300">
+                Work email *
+              </label>
+
+              <input
+                type="email"
+                required
+                maxLength={255}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@company.com"
+                className="w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2.5 text-white outline-none focus:border-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-sm text-slate-300">
+                Company name
+              </label>
+
+              <input
+                type="text"
+                maxLength={120}
+                value={companyName}
+                onChange={(e) => setCompanyName(e.target.value)}
+                placeholder="Your company"
+                className="w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2.5 text-white outline-none focus:border-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-sm text-slate-300">
+                Your role
+              </label>
+
+              <input
+                type="text"
+                maxLength={100}
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+                placeholder="Developer, Founder, CTO..."
+                className="w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2.5 text-white outline-none focus:border-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-sm text-slate-300">
+                Approximate monthly LLM spend
+              </label>
+
+              <select
+                value={monthlySpendBand}
+                onChange={(e) => setMonthlySpendBand(e.target.value)}
+                className="w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2.5 text-white outline-none focus:border-indigo-500"
+              >
+                <option value="">Select a range</option>
+                <option value="Under $100">Under $100</option>
+                <option value="$100-$500">$100–$500</option>
+                <option value="$500-$1,000">$500–$1,000</option>
+                <option value="$1,000-$5,000">$1,000–$5,000</option>
+                <option value="Above $5,000">Above $5,000</option>
+                <option value="Not sure">Not sure</option>
+              </select>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-xl bg-indigo-600 px-5 py-3 font-medium text-white transition hover:bg-indigo-500 disabled:opacity-50"
+            >
+              {loading ? "Preparing your report..." : "Email me my report"}
+            </button>
+
+            <p className="text-center text-xs text-slate-500">
+              Your cost analysis is free. We'll email you a link to
+              your saved report.
+            </p>
+          </form>
+        </>
       ) : (
-        <div className="mt-4">
+        <div className="space-y-4">
+          <div>
+            <h3 className="text-lg font-semibold text-emerald-400">
+              Your report is ready!
+            </h3>
+
+            <p className="mt-1 text-sm text-slate-300">
+              Your report link has been sent to {email}.
+            </p>
+          </div>
+
           <div className="break-all rounded-lg border border-white/10 bg-slate-950 p-3 text-sm text-indigo-300">
             {reportUrl}
           </div>
 
           <button
             onClick={copyLink}
-            className="mt-3 rounded-xl bg-emerald-600 px-5 py-2.5 font-medium text-white hover:bg-emerald-500"
+            className="rounded-xl bg-emerald-600 px-5 py-2.5 font-medium text-white hover:bg-emerald-500"
           >
             Copy report link
           </button>
