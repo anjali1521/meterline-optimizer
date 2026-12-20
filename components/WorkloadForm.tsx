@@ -249,6 +249,7 @@ export default function WorkloadForm() {
 
   // Restore saved workloads from localStorage.
   useEffect(() => {
+  const timeoutId = window.setTimeout(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
 
@@ -290,11 +291,13 @@ export default function WorkloadForm() {
       }
     } catch {
       console.error("Could not restore saved workloads.");
+    } finally {
+      setHydrated(true);
     }
+  }, 0);
 
-    setHydrated(true);
-  }, []);
-
+  return () => window.clearTimeout(timeoutId);
+}, []);
   // Save workloads whenever they change.
   useEffect(() => {
     if (!hydrated) return;
@@ -804,7 +807,7 @@ export default function WorkloadForm() {
                       </p>
 
                       <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                        We couldn't identify the following information
+                        We couldn&apos;t identify the following information identify the following information
                         from your description. Please enter it in the
                         fields below.
                       </p>

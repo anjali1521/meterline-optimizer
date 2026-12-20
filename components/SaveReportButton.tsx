@@ -4,7 +4,7 @@
 import { useState } from "react";
 
 type Props = {
-  reportData: Record<string, any>;
+  reportData: Record<string, unknown>;
 };
 
 export default function SaveReportButton({ reportData }: Props) {
@@ -28,7 +28,6 @@ export default function SaveReportButton({ reportData }: Props) {
     try {
       let currentReportId = reportId;
 
-      // Save the report only once.
       if (!currentReportId) {
         const reportResponse = await fetch("/reports", {
           method: "POST",
@@ -50,7 +49,6 @@ export default function SaveReportButton({ reportData }: Props) {
         setReportId(currentReportId);
       }
 
-      // Save lead details and send the report link.
       const leadResponse = await fetch("/api/leads", {
         method: "POST",
         headers: {
@@ -78,7 +76,6 @@ export default function SaveReportButton({ reportData }: Props) {
 
       setReportUrl(fullUrl);
       setLeadSaved(true);
-
     } catch (err) {
       setError(
         err instanceof Error
@@ -101,7 +98,6 @@ export default function SaveReportButton({ reportData }: Props) {
 
   return (
     <div className="mt-6 rounded-2xl border border-indigo-400/20 bg-slate-900/70 p-5">
-
       {!leadSaved ? (
         <>
           <h3 className="text-lg font-semibold text-white">
@@ -114,7 +110,6 @@ export default function SaveReportButton({ reportData }: Props) {
           </p>
 
           <form onSubmit={submitLead} className="mt-5 space-y-4">
-
             <div>
               <label className="mb-1 block text-sm text-slate-300">
                 Work email *
@@ -190,7 +185,7 @@ export default function SaveReportButton({ reportData }: Props) {
             </button>
 
             <p className="text-center text-xs text-slate-500">
-              Your cost analysis is free. We'll email you a link to
+              Your cost analysis is free. We&apos;ll email you a link to
               your saved report.
             </p>
           </form>

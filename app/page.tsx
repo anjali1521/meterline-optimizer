@@ -1,6 +1,5 @@
 import Link from "next/link";
 import Navbar from "@/components/Navbar"; //@/ alias points to the project root in the default Next.js setup.
-import WorkloadForm from "@/components/WorkloadForm";
 export default function Home() {
   return (
     <main className="min-h-screen bg-slate-950 text-white">

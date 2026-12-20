@@ -17,7 +17,7 @@ export default function WorkloadPage() {
 
         <p className="mx-auto mt-4 max-w-2xl text-slate-400">
           Tell us how your applications use LLM APIs.
-          We'll analyze your spending and identify
+          We&apos;ll analyze your spending and identify
           opportunities to reduce costs.
         </p>
       </section>

@@ -1,13 +1,34 @@
 
-
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Navbar from "@/components/Navbar";
 
+type RecommendedModelValue =
+  | string
+  | {
+      model?: unknown;
+      provider?: unknown;
+      qualityTier?: unknown;
+      [key: string]: unknown;
+    };
+
+type Workload = {
+  id?: string | number;
+  taskType?: string;
+  task_type?: string;
+  provider?: string;
+  recommendedModel?: RecommendedModelValue;
+  recommended_model?: RecommendedModelValue;
+  currentMonthlyCost?: number;
+  optimizedMonthlyCost?: number;
+  monthlySavings?: number;
+  [key: string]: unknown;
+};
+
 type Report = {
-  workloads?: Record<string, any>[];
+  workloads?: Workload[];
   currentMonthlySpend?: number;
   optimizedMonthlySpend?: number;
   monthlySavings?: number;
@@ -30,7 +51,7 @@ function label(key: string) {
     .replace(/^./, (char) => char.toUpperCase());
 }
 
-function formatValue(value: any): string {
+function formatValue(value: unknown): string {
   if (value === null || value === undefined) return "—";
 
   if (typeof value === "boolean") {
@@ -42,11 +63,13 @@ function formatValue(value: any): string {
       return value.map(formatValue).join(", ");
     }
 
-    if (value.model) {
-      return value.model;
+    const record = value as Record<string, unknown>;
+
+    if (record.model) {
+      return formatValue(record.model);
     }
 
-    return Object.entries(value)
+    return Object.entries(record)
       .map(([key, val]) => `${label(key)}: ${formatValue(val)}`)
       .join(" · ");
   }
@@ -54,23 +77,24 @@ function formatValue(value: any): string {
   return String(value);
 }
 
-function RecommendedModel({ value }: { value: any }) {
-  const model =
-    typeof value === "object" && value !== null
-      ? value.model
-      : value;
+function RecommendedModel({ value }: { value: unknown }) {
+  const isObject = typeof value === "object" && value !== null;
 
-  const provider =
-    typeof value === "object" && value !== null
-      ? value.provider
-      : null;
+  const model = isObject
+    ? (value as Record<string, unknown>).model
+    : value;
+
+  const provider = isObject
+    ? (value as Record<string, unknown>).provider
+    : null;
 
   return (
     <div className="flex flex-wrap items-center gap-3">
       <span className="font-semibold text-[#173b57]">
         {formatValue(model)}
       </span>
-      {provider && (
+
+      {typeof provider === "string" && provider && (
         <span className="rounded-full bg-[#e5f0ee] px-3 py-1 text-xs font-semibold text-[#267568]">
           {provider}
         </span>
@@ -151,7 +175,6 @@ function PublicReportContent() {
       <Navbar />
 
       <div className="mx-auto w-full max-w-[1240px] px-4 py-8 sm:px-7 lg:px-10 lg:py-12">
-
         {loading ? (
           <div className="flex min-h-[55vh] flex-col items-center justify-center">
             <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#cbd5df] border-t-[#173b57]" />
@@ -168,8 +191,6 @@ function PublicReportContent() {
           </div>
         ) : report ? (
           <article className="overflow-hidden bg-[#fbfaf7] shadow-[0_18px_65px_rgba(31,45,61,0.12)]">
-
-            {/* REPORT COVER */}
             <header className="relative overflow-hidden bg-[#142b40] px-7 py-10 text-white sm:px-12 sm:py-14 lg:px-16">
               <div className="absolute -right-24 -top-32 h-96 w-96 rounded-full border border-white/[0.08]" />
               <div className="absolute -right-12 -top-20 h-72 w-72 rounded-full border border-white/[0.08]" />
@@ -260,10 +281,7 @@ function PublicReportContent() {
               </div>
             </header>
 
-            {/* REPORT BODY */}
             <div className="px-6 py-12 sm:px-10 lg:px-16 lg:py-16">
-
-              {/* EXECUTIVE SUMMARY */}
               <section>
                 <div className="mb-8">
                   <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#397e83]">
@@ -343,7 +361,6 @@ function PublicReportContent() {
                 </div>
               </section>
 
-              {/* COST ANALYSIS */}
               <section className="mt-16">
                 <div className="mb-8">
                   <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#397e83]">
@@ -407,7 +424,6 @@ function PublicReportContent() {
                 </div>
               </section>
 
-              {/* WORKLOAD ANALYSIS */}
               <section className="mt-16">
                 <div className="mb-8">
                   <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#397e83]">
@@ -450,14 +466,18 @@ function PublicReportContent() {
                                 Workload {String(index + 1).padStart(2, "0")}
                               </p>
                               <h3 className="mt-2 text-xl font-semibold text-[#173b57] sm:text-2xl">
-                                {workload.taskType ||
-                                  workload.task_type ||
-                                  `Workload ${index + 1}`}
+                                {typeof workload.taskType === "string"
+                                  ? workload.taskType
+                                  : typeof workload.task_type === "string"
+                                    ? workload.task_type
+                                    : `Workload ${index + 1}`}
                               </h3>
                             </div>
 
                             <p className="text-xs text-slate-500">
-                              {workload.provider || "AI workload"}
+                              {typeof workload.provider === "string"
+                                ? workload.provider
+                                : "AI workload"}
                             </p>
                           </div>
 
@@ -483,21 +503,24 @@ function PublicReportContent() {
                             </dl>
                           </div>
 
-                          {recommended && (
-                            <div className="mt-7 border-l-4 border-[#397e83] bg-[#eaf2ef] px-6 py-5">
-                              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#397e83]">
-                                Recommended Model
-                              </p>
-                              <div className="mt-3">
-                                <RecommendedModel value={recommended} />
-                              </div>
-                              {recommended.qualityTier && (
-                                <p className="mt-3 text-xs text-[#56736d]">
-                                  Quality tier: {recommended.qualityTier}
+                          {recommended !== undefined &&
+                            recommended !== null && (
+                              <div className="mt-7 border-l-4 border-[#397e83] bg-[#eaf2ef] px-6 py-5">
+                                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#397e83]">
+                                  Recommended Model
                                 </p>
-                              )}
-                            </div>
-                          )}
+                                <div className="mt-3">
+                                  <RecommendedModel value={recommended} />
+                                </div>
+
+                                {typeof recommended === "object" &&
+                                  typeof recommended.qualityTier === "string" && (
+                                    <p className="mt-3 text-xs text-[#56736d]">
+                                      Quality tier: {recommended.qualityTier}
+                                    </p>
+                                  )}
+                              </div>
+                            )}
 
                           <div className="mt-7 grid gap-6 border-y border-[#dce2e7] py-6 sm:grid-cols-3">
                             <div>
@@ -534,7 +557,6 @@ function PublicReportContent() {
                 )}
               </section>
 
-              {/* CONCLUSION */}
               <section className="mt-16 border-t-2 border-[#173b57] pt-9">
                 <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#397e83]">
                   04 / Conclusion
@@ -555,7 +577,6 @@ function PublicReportContent() {
                 </p>
               </section>
 
-              {/* FOOTER */}
               <footer className="mt-16 border-t border-[#dce2e7] pt-8">
                 <div className="flex flex-wrap items-end justify-between gap-6">
                   <div>

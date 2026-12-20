@@ -290,6 +290,7 @@ export default function ResultPage() {
   const [expanded, setExpanded] = useState<number | null>(null);
 
   useEffect(() => {
+  const timeoutId = window.setTimeout(() => {
     try {
       const saved = localStorage.getItem("meterline-workloads");
 
@@ -304,7 +305,10 @@ export default function ResultPage() {
     } catch (error) {
       console.error("Could not load workloads:", error);
     }
-  }, []);
+  }, 0);
+
+  return () => window.clearTimeout(timeoutId);
+}, []);
 
   const results = useMemo(() => {
     return workloads.map((workload) => {
