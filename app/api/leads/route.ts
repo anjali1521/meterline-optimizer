@@ -4,8 +4,6 @@ import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { Resend } from "resend";
 import { z } from "zod";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
 const leadSchema = z.object({
   email: z.string().email().max(255),
   companyName: z.string().max(120).optional().default(""),
@@ -29,6 +27,8 @@ export async function POST(request: NextRequest) {
         { status: 503 }
       );
     }
+
+    const resend = new Resend(process.env.RESEND_API_KEY);
 
     const ip =
       request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
