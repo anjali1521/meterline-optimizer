@@ -1,6 +1,6 @@
 
 import { NextRequest, NextResponse } from "next/server";
-import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { Resend } from "resend";
 import { z } from "zod";
 
@@ -70,9 +70,10 @@ export async function POST(request: NextRequest) {
       monthlySpendBand,
       reportId,
     } = parsed.data;
+    const supabase = getSupabaseAdmin();
 
     // Confirm that the requested report actually exists.
-    const { data: report, error: reportError } = await supabaseAdmin
+    const { data: report, error: reportError } = await supabase
       .from("reports")
       .select("id")
       .eq("id", reportId)
@@ -86,7 +87,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Save lead details in Supabase.
-    const { error: leadError } = await supabaseAdmin
+    const { error: leadError } = await supabase
       .from("leads")
       .insert({
         email,

@@ -1,6 +1,6 @@
 
 import { NextRequest, NextResponse } from "next/server";
-import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
 export async function GET(
   request: NextRequest,
@@ -8,8 +8,9 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
+    const supabase = getSupabaseAdmin();
 
-    const { data, error } = await supabaseAdmin
+    const { data, error } = await supabase
       .from("reports")
       .select("id, public_data, created_at")
       .eq("id", id)
