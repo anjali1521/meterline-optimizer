@@ -184,25 +184,38 @@ All figures are estimates based on entered workloads and the configured catalogu
 
 ## Model recommendations
 
-Recommendations use the model pricing catalogue and three quality tiers:
+Meterline Optimizer uses a quality-tier-based recommendation engine to identify lower-cost alternatives for an existing AI workload.
 
-| Tier | Meaning in the application |
+The recommendation logic is implemented in `getModelRecommendations()` in `lib/calculateCosts.ts`.
+
+### Quality tiers
+
+| Tier | Role |
 |---|---|
-| Frontier | Used for the highest-quality requirement |
-| Balanced | Used for the general "good enough" tier |
-| Economy | Allowed for lower-cost, focused or explicitly cost-sensitive workloads |
+| Frontier | Higher-quality model category |
+| Balanced | General-purpose model category |
+| Economy | Cost-focused model category |
 
-Quality requirements constrain alternatives:
+### Recommendation process
 
-- Frontier/highest accuracy: frontier models only.
-- Economy/cheapest: frontier, balanced and economy models.
-- Good enough or unspecified: frontier and balanced models.
+1. Verify that the current provider and model have configured pricing.
+2. Determine eligible quality tiers from the user's quality requirement.
+3. Exclude the currently selected model.
+4. Exclude models marked as preview.
+5. Estimate the monthly expenditure of eligible alternatives using the same workload assumptions.
+6. Retain alternatives with lower estimated costs than the current model.
+7. Sort alternatives from lowest to highest estimated monthly cost.
+8. Return up to three recommendations.
 
-Task suitability is a transparent local heuristic in `getTaskProfile`. It can prefer certain tiers for code generation, RAG, chat, extraction, summarisation or agentic workflows. It does not contain measured benchmark results or prove model equivalence.
+### Quality requirement filtering
 
-The engine excludes preview availability entries, compares only different provider/model combinations and returns up to three alternatives that cost less than the current estimated monthly spend. Task matches are sorted before lower monthly cost.
+- Frontier, highest, or must-stay requirements allow Frontier models only.
+- Economy, cheapest, or lowest requirements allow Frontier, Balanced, and Economy models.
+- Balanced, good enough, or unspecified requirements allow Frontier and Balanced models.
 
-Capability information comes from the task labels and heuristic in `lib/calculateCosts.ts`, not from live benchmark tests. The application does not currently claim verified task capability or benchmark evidence.
+Recommendations are based on configured pricing and quality-tier metadata. The quality tiers are catalogue classifications, not independently measured benchmark scores.
+
+The recommendation engine identifies cost-saving candidates; it does not guarantee equivalent output quality or task performance.
 
 ## Workload extraction
 
