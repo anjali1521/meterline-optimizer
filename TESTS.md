@@ -2,15 +2,20 @@
 
 ## 1. Testing Overview
 
-Meterline Optimizer uses a combination of functional UI verification, cost-calculation logic, recommendation validation, and production-build checks to evaluate application reliability.
+Meterline Optimizer uses automated unit tests, manual functional verification, static code analysis, and production-build validation to evaluate application reliability.
 
 Testing focuses on the core workflow: entering AI workloads, estimating current expenditure, identifying cost-saving opportunities, and presenting optimized model recommendations.
 
-The project includes validation of workload management, pricing lookup, token-based cost estimation, caching-based savings, recommendation filtering, and application compilation.
+The project currently includes:
+- Automated unit tests for pricing lookup, cost calculations, workload pricing availability, and recommendation fallback behaviour.
+- Manual verification of workload management and persistence.
+- ESLint validation.
+- TypeScript validation through the production build.
+- GitHub Actions CI automation.
 
 ## 2. Workload Input and Persistence
 
-The workload interface was manually verified for the following scenarios.
+The workload interface has been manually verified for the following scenarios.
 
 | Test ID | Test Case | Expected Result | Status |
 |---|---|---|---|
@@ -51,7 +56,7 @@ Total estimated cost:
 
 `Input Cost + Output Cost`
 
-The implementation also handles unknown pricing combinations by returning `null`.
+Unknown pricing combinations return `null` rather than generating an unsupported estimate.
 
 ### 3.3 Workload Cost Analysis
 
@@ -66,7 +71,7 @@ The `calculateWorkloadCosts()` function evaluates the current workload and produ
 
 Invalid, negative, or non-finite numeric inputs are normalized safely to prevent them from producing negative or invalid cost estimates.
 
-When pricing information is unavailable, the function returns a clear pricing-unavailable result instead of generating an unsupported estimate.
+When pricing information is unavailable, the function returns a clear pricing-unavailable result.
 
 ## 4. Optimization Logic
 
@@ -75,7 +80,6 @@ When pricing information is unavailable, the function returns a clear pricing-un
 The cost engine supports estimated caching savings when the selected model has cached-input pricing information.
 
 The calculation considers:
-
 - Input expenditure.
 - Repeated-prefix share.
 - Standard input pricing.
@@ -100,7 +104,7 @@ The recommendation process follows these steps:
 3. Exclude the currently selected model.
 4. Exclude preview models.
 5. Estimate the monthly cost of eligible alternatives.
-6. Retain alternatives that are cheaper than the current model after the same caching assumption.
+6. Retain alternatives that are cheaper than the current model under the same workload assumptions.
 7. Sort alternatives by estimated monthly cost.
 8. Return up to three recommendations.
 
@@ -114,61 +118,92 @@ The recommendation process follows these steps:
 
 This filtering provides a structured way to balance model cost against the workload's stated quality requirement.
 
-## 6. Cost Engine Validation Scenarios
+## 6. Automated Unit Testing
 
-The following scenarios define the important functional checks for the implemented calculation logic.
+The project uses **Vitest 3.2.7** for automated testing.
 
-| Test ID | Validation Scenario | Expected Behaviour |
-|---|---|---|
-| TC-06 | Known provider and model | Matching pricing entry is returned. |
-| TC-07 | Unknown provider/model | Pricing lookup returns no match. |
-| TC-08 | Input and output token calculation | Costs follow the configured per-million-token rates. |
-| TC-09 | Zero workload volume | Estimated expenditure is zero. |
-| TC-10 | Negative or invalid numeric input | Input is normalized safely. |
-| TC-11 | Model with cached-input pricing | Eligible repeated-prefix savings are estimated. |
-| TC-12 | Model without cached-input pricing | Caching savings remain zero. |
-| TC-13 | Unknown current model pricing | No alternative recommendations are generated. |
-| TC-14 | Preview model alternative | Preview model is excluded. |
-| TC-15 | Cheaper eligible alternative | Alternative is included in recommendations. |
-| TC-16 | More expensive alternative | Alternative is excluded. |
-| TC-17 | Recommendation ordering | Lowest estimated monthly cost appears first. |
-| TC-18 | Recommendation limit | No more than three alternatives are returned. |
+Test file: `tests/calculateCosts.test.ts`
 
-*These are defined validation scenarios for the calculation engine, not claims that an automated test suite has already executed them.*
+The current automated suite contains eight passing tests.
+
+| Test ID | Automated Test | Expected Behaviour | Status |
+|---|---|---|---|
+| AT-01 | Known model lookup | Returns the matching pricing entry. | Passed |
+| AT-02 | Unknown model lookup | Returns `undefined`. | Passed |
+| AT-03 | Input/output cost calculation | Calculates costs using configured token rates. | Passed |
+| AT-04 | Unknown model cost calculation | Returns `null`. | Passed |
+| AT-05 | Unknown workload pricing | Reports `pricingFound: false`. | Passed |
+| AT-06 | Known workload pricing | Reports `pricingFound: true`. | Passed |
+| AT-07 | Unknown model recommendations | Returns an empty recommendation list. | Passed |
+| AT-08 | Zero-cost workload recommendations | Returns an empty recommendation list. | Passed |
+
+**Execution command:**
+
+`npm run test`
+
+**Latest recorded result:**
+
+- Test files: 1 passed.
+- Tests: 8 passed.
+- Failed tests: 0.
+
+The automated suite currently covers core pricing and cost-engine behaviour. More detailed tests for caching calculations, numeric input normalization, recommendation ordering, and quality-tier filtering remain opportunities for extending coverage.
 
 ## 7. Build and Code Quality Validation
 
-The following project-level checks were executed successfully.
+The following project-level checks have been executed successfully.
 
 | Validation | Command | Result |
 |---|---|---|
-| ESLint | `npm run lint` | Passed |
+| Automated unit tests | `npm run test` | Passed |
+| ESLint | `npm run lint` | Passed in GitHub Actions |
 | Production compilation | `npm run build` | Passed |
 | TypeScript validation | Included in production build | Passed |
 | Static page generation | Included in production build | Passed |
 | Route compilation | Included in production build | Passed |
 
-The production build successfully compiled the application and generated the available static and dynamic routes.
+The production build successfully compiled the application and generated its available static, partially prerendered, and dynamic routes.
 
-## 8. Testing Infrastructure
+## 8. Continuous Integration
 
-The current repository uses ESLint and Next.js production-build validation.
+The project uses GitHub Actions through `.github/workflows/ci.yml`.
 
-The project does not currently have an installed Vitest or Jest test runner, and executable automated unit-test files have not yet been configured.
+The workflow runs automatically on pushes and pull requests targeting the `main` branch.
 
-The functional workload checks listed above were manually verified. The calculation-engine scenarios in Section 6 are documented validation cases awaiting automated execution.
+### CI Pipeline
+
+1. Check out the repository.
+2. Set up Node.js 22.
+3. Install dependencies using `npm ci`.
+4. Execute automated tests using `npm run test`.
+5. Run ESLint using `npm run lint`.
+6. Build the application using `npm run build`.
+
+**Latest recorded CI result:** Successful (green workflow status).
+
+This ensures that the automated test suite, lint checks, and production build are checked as part of the repository's continuous integration process.
 
 ## 9. Quality Assurance Summary
 
-Meterline Optimizer has a working workload-management interface, a structured model-pricing catalogue, token-based expenditure calculations, caching-aware optimization estimates, and quality-tier-based model recommendations.
+Meterline Optimizer combines automated cost-engine testing, manual workload-interface verification, and continuous integration to improve application reliability.
 
-The application has also passed its current ESLint and production-build checks.
+The implemented quality checks cover:
 
-Further automated unit and integration testing can extend coverage of the calculation engine, API endpoints, report generation, and recommendation workflows.
+- Model pricing lookup and unknown-model handling.
+- Token-based expenditure calculations.
+- Workload pricing availability.
+- Recommendation fallback behaviour.
+- Workload management and persistence.
+- Code quality and production compilation.
+- Automated testing through GitHub Actions.
+
+The current automated suite provides a foundation for further testing of caching calculations, recommendation filtering, API endpoints, and report-generation workflows.
 
 ---
 
 **Project:** Meterline Optimizer  
 **Testing Scope:** Workload Management, Cost Estimation, Model Recommendations, Optimization Logic, and Build Validation  
+**Automated Testing Framework:** Vitest 3.2.7  
 **Primary Implementation:** `lib/calculateCosts.ts`  
-**Pricing Catalogue:** `lib/pricing.ts`
+**Pricing Catalogue:** `lib/pricing.ts`  
+**CI Configuration:** `.github/workflows/ci.yml`

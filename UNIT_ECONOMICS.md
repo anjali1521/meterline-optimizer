@@ -1,60 +1,70 @@
 # Meterline — Unit Economics
 
-## 1. Overview
+## 1. Business Model Overview
 
-Meterline is currently an early-stage product prototype. Its unit economics have not yet been validated through paying customers or measured production usage.
+Meterline is an early-stage SaaS product prototype designed to help teams estimate AI workload costs and identify potentially more cost-efficient model alternatives.
 
-This document describes the main cost and revenue components that would influence its future business model.
+Its potential business model is subscription-based. Revenue would come from teams that need recurring workload analysis, cost comparisons, and report management.
 
-All revenue projections and pricing decisions remain assumptions until validated.
+The business model is not yet validated through paying customers. The following economics represent a framework for testing commercial viability rather than established financial results.
 
-## 2. Potential Revenue Sources
+## 2. Potential Revenue Model
 
-Meterline could adopt a subscription-based SaaS model.
+A tiered subscription model could align pricing with the value and usage requirements of different customer segments.
 
-Potential plans include:
+| Plan | Target Users | Proposed Offering |
+|---|---|---|
+| Free | Individual developers and students | Basic workload analysis and model comparisons |
+| Pro | Independent developers and small teams | More workload analyses, saved reports, and advanced analysis |
+| Team | AI development teams | Shared reporting, collaboration, and team-level workload visibility |
 
-| Plan | Proposed Offering |
-|---|---|
-| Free | Basic workload analysis |
-| Pro | Advanced analysis and saved reports |
-| Team | Collaboration and shared reporting |
+Subscription prices should be established through customer interviews and willingness-to-pay experiments.
 
-No subscription prices are treated as established revenue.
+**Potential expansion opportunities**
+- Higher usage limits for larger teams.
+- Organization-level reporting.
+- Advanced cost analysis and historical comparisons.
+- Enterprise plans with additional governance and support.
 
-## 3. Main Operating Costs
+These are future product opportunities, not claims about currently implemented functionality.
 
-### AI API Usage
+## 3. Cost Structure
 
-Groq is used for natural-language workload extraction and assistance.
+Meterline's operating costs can be divided into variable costs and fixed or semi-fixed costs.
 
-The cost of this service depends on actual API usage, model pricing, request volume, and applicable provider limits.
+### Variable costs
 
-### Database
+**AI API usage:** Groq is used for natural-language workload extraction and assistance. Costs depend on request volume, token consumption, model pricing, and applicable provider limits.
 
-Supabase is used for storing reports and lead information. Future costs will depend on database usage, storage, and selected subscription limits.
+**Email delivery:** Resend is integrated for transactional email delivery. Costs depend on email volume and the selected provider plan.
 
-### Hosting
+**Infrastructure usage:** Hosting and database usage can increase as workload analyses, reports, and user activity grow.
 
-Vercel hosts the Next.js application. Hosting costs may increase with traffic, compute usage, and deployment requirements.
+### Fixed or semi-fixed costs
 
-### Email Delivery
+**Hosting:** Vercel hosts the Next.js application. Costs depend on the selected plan and resource consumption.
 
-Resend is integrated for transactional email delivery. Costs depend on the number of emails sent and the provider's applicable plan.
+**Database:** Supabase stores report and lead information. Costs depend on storage, database usage, and subscription limits.
 
-### Development and Maintenance
+**Development and maintenance:** Ongoing effort is required to maintain model pricing information, improve recommendations, fix bugs, and support users.
 
-Additional operational effort will be required for maintaining model pricing data, improving recommendations, fixing bugs, and supporting users.
+Actual monthly operating costs have not yet been measured.
 
-## 4. Unit Economics Framework
+## 4. Unit Economics Metrics
 
-The following metrics would be used to evaluate financial sustainability:
+The following metrics will help evaluate whether Meterline can operate sustainably.
 
 **Monthly Recurring Revenue (MRR)**
 
 Total recurring subscription revenue generated during a month.
 
+\[
+MRR = \sum \text{Active Subscription Revenue}
+\]
+
 **Customer Acquisition Cost (CAC)**
+
+The average cost of acquiring one paying customer.
 
 \[
 CAC = \frac{\text{Sales and Marketing Costs}}{\text{New Paying Customers}}
@@ -62,33 +72,41 @@ CAC = \frac{\text{Sales and Marketing Costs}}{\text{New Paying Customers}}
 
 **Average Revenue Per User (ARPU)**
 
+Average monthly revenue per paying customer.
+
 \[
-ARPU = \frac{\text{Monthly Recurring Revenue}}{\text{Paying Customers}}
+ARPU = \frac{MRR}{\text{Paying Customers}}
 \]
 
 **Gross Margin**
 
+The percentage of revenue remaining after direct service delivery costs.
+
 \[
-Gross\ Margin = \frac{Revenue - Direct\ Service\ Costs}{Revenue} \times 100
+Gross\ Margin =
+\frac{Revenue - Direct\ Service\ Costs}{Revenue}
+\times 100
 \]
 
 **Customer Lifetime Value (LTV)**
 
-A future estimate based on average revenue, gross margin, and customer retention.
+An estimate of the total gross profit generated by a customer over their relationship with the product. It will require reliable revenue, margin, and retention data.
 
-## 5. Cost Control Strategy
+## 5. Cost Control and Scaling Strategy
 
-Meterline should control operating expenses through:
+Meterline's architecture provides opportunities to control costs as usage grows.
 
-- Input length restrictions.
-- Request validation.
-- API usage monitoring.
-- Rate limiting.
-- Efficient database queries.
-- Appropriate hosting and email plans.
-- Monitoring AI API expenditure.
+Planned cost-control measures include:
 
-The application should also introduce a hard daily AI spending limit before scaling usage significantly.
+- Restricting unnecessary or excessively long AI input.
+- Validating requests before sending them to external AI services.
+- Monitoring API usage and token consumption.
+- Introducing rate limits and daily spending limits.
+- Avoiding unnecessary database queries and storage.
+- Selecting hosting and email plans based on actual usage.
+- Keeping deterministic cost calculations separate from paid AI API calls.
+
+An important design consideration is that the core pricing calculations do not require an LLM call. This helps avoid making every workload cost estimate dependent on external AI usage.
 
 ## 6. Break-Even Analysis
 
@@ -100,12 +118,38 @@ BreakEvenCustomers =
 {\text{Monthly Contribution Per Customer}}
 \]
 
-The actual break-even customer count cannot yet be calculated because verified operating costs, subscription prices, and customer acquisition costs have not been established.
+Where:
 
-## 7. Current Status and Next Steps
+\[
+Contribution =
+\text{Revenue Per Customer}
+-
+\text{Variable Cost Per Customer}
+\]
 
-The repository includes integrations with Groq, Supabase and Resend, and may be hosted through Vercel.
+A numerical break-even estimate is not currently reliable because subscription prices, customer acquisition costs, and measured operating expenses have not been established.
 
-However, there is not yet sufficient measured customer or financial data to claim profitability, customer lifetime value, or a validated acquisition cost.
+These values should be collected before making financial projections.
 
-The next steps are to measure actual infrastructure usage, interview prospective customers, test willingness to pay, and establish realistic subscription economics.
+## 7. Validation Plan
+
+The next stage is to replace assumptions with measurable evidence.
+
+| Area | Validation Method |
+|---|---|
+| Willingness to pay | Interview developers and AI teams about subscription preferences |
+| Customer acquisition | Track outreach, sign-ups, and conversion |
+| AI operating costs | Measure API usage and average cost per analysis |
+| Infrastructure costs | Monitor hosting and database consumption |
+| Retention | Track returning users and repeat workload analyses |
+| Revenue potential | Test proposed subscription tiers with prospective customers |
+
+## 8. Current Status and Business Outlook
+
+Meterline currently has a working application prototype with Groq, Supabase, and Resend integrations, alongside its workload analysis and model cost comparison workflows.
+
+However, customer revenue, subscription conversion, retention, and actual unit economics have not yet been validated.
+
+The immediate business objective is to validate whether developers and AI teams experience enough value from workload cost visibility and model comparisons to use Meterline regularly and pay for its advanced capabilities.
+
+The long-term objective is to build a sustainable SaaS product where subscription revenue exceeds the direct costs of serving customers and maintaining the platform.

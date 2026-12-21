@@ -1,186 +1,212 @@
-
-# Meterline Optimizer — Benchmark Intelligence Status
+# Meterline — Benchmark Intelligence and Evaluation Strategy
 
 ## 1. Purpose
 
-This document describes a possible benchmark integration. It is not a description of a currently implemented benchmark feature.
+Meterline currently compares model costs using configured pricing information and deterministic recommendation rules.
 
-Meterline helps developers and businesses reduce LLM costs without
-unnecessarily sacrificing model quality.
+Benchmark Intelligence is a proposed future enhancement that would introduce independent performance evidence into model-selection decisions.
 
-Benchmark Intelligence adds evidence to model recommendations.
-It supplements the existing cost calculation and recommendation
-engine. It does not replace either one.
+Its purpose is to help users evaluate whether a cheaper model may also be suitable for a particular workload.
 
-## 2. Core product rules
+This document describes a proposed architecture and implementation strategy. It does not claim that benchmark integration is currently implemented.
 
-1. Cost calculation remains deterministic and independent of AI.
-2. Existing workload inputs and quality requirements remain unchanged.
-3. Models can be compared across different providers.
-4. Recommendations must consider workload type and quality requirements.
-5. Benchmark scores must never be invented or assumed.
-6. Missing benchmark data must never prevent a cost report.
-7. A cheaper model is not automatically a suitable replacement.
-8. Benchmark evidence is guidance, not a guarantee of production quality.
+## 2. Core Design Principles
 
-## 3. Benchmark data sources
+The proposed integration follows these principles:
+
+1. Cost calculations remain deterministic and independent of AI.
+2. Existing workload inputs and cost assumptions remain unchanged.
+3. Models can be evaluated across supported providers.
+4. Benchmark evidence must be relevant to the workload being evaluated.
+5. Benchmark scores must never be invented or inferred.
+6. Missing benchmark data must not prevent cost analysis.
+7. Lower cost does not automatically mean equivalent quality.
+8. Benchmark results are evidence for evaluation, not guarantees of production performance.
+9. Benchmark versions, model identities, and sources must be preserved.
+
+## 3. Potential Benchmark Data Sources
 
 ### Artificial Analysis
 
 Website: https://artificialanalysis.ai/
 
-API documentation:
-https://artificialanalysis.ai/data-api/docs
+API documentation: https://artificialanalysis.ai/data-api/docs
 
-Potential uses:
-- Model intelligence scores.
-- Coding capability scores.
-- Agentic capability scores.
-- Task-specific benchmark scores when available.
-- Published model pricing and performance information.
+Potential applications:
 
-Integration notes:
-- API access requires an API key.
-- Keep the key on the server.
-- The free API has a daily request limit.
-- The free API is for internal use with attribution.
-- Public redistribution requires checking the applicable API licence.
-- Do not expose restricted API data in public reports.
+- Comparing model intelligence scores.
+- Exploring coding and reasoning capabilities.
+- Reviewing published performance information.
+- Finding relevant model evaluations where available.
+
+**Integration considerations:**
+
+- API access and authentication requirements must be reviewed.
+- API credentials should remain server-side.
+- Request limits and permitted usage must be checked against the applicable plan.
+- Attribution and redistribution requirements must be reviewed before displaying external data.
+- Public reports must not expose data beyond the permitted licence.
 
 ### LiveBench
 
 Website: https://livebench.ai/
 
-GitHub:
-https://github.com/LiveBench/LiveBench
+GitHub: https://github.com/LiveBench/LiveBench
 
-Potential uses:
-- Coding.
-- Reasoning.
+Potential applications:
+
+- Coding evaluation.
+- Mathematical reasoning.
 - Data analysis.
-- Agentic workloads.
+- Other supported benchmark categories.
 
-Integration notes:
-- Use published leaderboard results.
-- Preserve benchmark version and model identity.
-- Attribute LiveBench and link to its leaderboard.
-- Published leaderboard results are available under CC BY 4.0.
-- Scores from different benchmark versions must not be treated as directly interchangeable.
+**Integration considerations:**
+
+- Preserve benchmark versions and model identities.
+- Attribute the original benchmark source.
+- Verify the applicable licence before redistribution.
+- Avoid comparing results from incompatible benchmark versions.
 
 ### SWE-bench
 
 Website: https://www.swebench.com/
 
-Potential uses:
-- Software engineering.
-- Bug fixing.
-- Code generation involving real repositories.
+Potential applications:
 
-Integration notes:
-- Use the appropriate benchmark variant.
-- Preserve the evaluation version.
-- Do not treat a SWE-bench score as a universal coding-quality score.
+- Software engineering tasks.
+- Repository-level bug fixing.
+- Evaluating coding agents on real-world software issues.
 
-## 4. Workload-to-benchmark mapping
+**Integration considerations:**
 
-| Workload | Relevant evidence |
+- Select the appropriate benchmark variant.
+- Preserve evaluation settings and versions.
+- Interpret results within the software engineering domain.
+- Do not treat a SWE-bench score as a universal measure of coding ability.
+
+## 4. Workload-to-Benchmark Mapping
+
+Different workloads require different forms of evaluation.
+
+| Workload | Potential evaluation evidence |
 |---|---|
-| Code generation | Coding benchmarks, SWE-bench |
-| Customer support | Instruction following, human preference |
+| Code generation | Coding benchmarks and SWE-bench |
+| Customer support | Instruction following and human evaluations |
 | Classification | Classification accuracy |
 | Information extraction | Extraction accuracy |
 | Summarization | Summarization quality |
-| RAG / Q&A | Retrieval and answer correctness |
-| Agentic workflows | Tool use and agentic benchmarks |
+| RAG / Q&A | Retrieval quality and answer correctness |
+| Agentic workflows | Tool-use and agentic benchmarks |
 
-A benchmark should only be used when it meaningfully represents
-the workload being evaluated.
+A benchmark should only influence a recommendation when its tasks and evaluation methodology meaningfully represent the workload.
 
-## 5. Recommendation logic
+Not every workload will have suitable public benchmark evidence.
 
-For every workload:
+## 5. Proposed Recommendation Enhancement
 
-1. Calculate current monthly cost using the existing cost engine.
-2. Find cheaper models across supported providers.
-3. Check whether benchmark evidence exists for the workload.
-4. Compare only relevant benchmark measurements.
-5. Apply a documented quality threshold.
-6. Rank eligible cheaper models by estimated monthly cost.
-7. Explain the evidence and limitations.
+The future benchmark-aware recommendation workflow could follow these steps:
 
-A benchmark score alone must not be interpreted as proof of
-equivalent production quality.
+1. Calculate current monthly spending using the existing cost engine.
+2. Identify eligible lower-cost alternatives.
+3. Retrieve available benchmark evidence for those models.
+4. Match benchmark categories to the workload type.
+5. Check benchmark versions and evaluation compatibility.
+6. Apply documented suitability criteria where comparable evidence exists.
+7. Rank eligible alternatives using estimated cost and the selected evaluation rules.
+8. Explain the supporting evidence and its limitations.
 
-## 6. Missing data behaviour
+Benchmark-based suitability should remain separate from the existing cost calculation.
 
-If benchmark evidence is unavailable:
+The system must not claim that a model is equally capable merely because it has a similar score on an unrelated benchmark.
 
-- Continue displaying the existing cost report.
-- Continue showing cost-based alternatives separately.
-- Label quality suitability as unverified.
-- Never assign a fabricated benchmark score.
-- Never silently change the user's quality requirement.
+## 6. Missing Data and Failure Handling
 
-Benchmark failures must not break the results page.
+Benchmark availability should be optional.
 
-## 7. Report presentation
+If benchmark evidence is unavailable or an external service fails:
 
-Each recommendation may eventually display:
+- Existing cost calculations should continue.
+- Existing cost-based recommendations should remain available.
+- Benchmark suitability should be labelled as unverified.
+- No missing score should be fabricated.
+- The user's configured quality requirement should remain unchanged.
+- The results page should remain functional.
+
+This keeps the core product useful even when external benchmark services are unavailable.
+
+## 7. Proposed Report Presentation
+
+A future benchmark-aware report could display:
 
 - Recommended model and provider.
 - Estimated monthly cost.
 - Potential monthly savings.
 - Relevant benchmark name.
 - Benchmark score and version.
-- Source and last-updated date.
-- Quality difference, where comparable evidence exists.
-- A warning when evidence is insufficient.
+- Original source and retrieval date.
+- Evaluation context and limitations.
+- An indication when suitable evidence is unavailable.
 
-## 8. Architecture
+Cost estimates and benchmark measurements should be presented as separate pieces of information.
 
-Benchmark intelligence must remain a separate layer.
+## 8. Proposed Architecture
 
-Workload Input
-    |
-    v
-Existing Cost Engine
-    |
-    v
-Existing Model Alternatives
-    |
-    +------ Benchmark Evidence Layer
-    |                  |
-    |                  v
-    |          Suitability Evaluation
-    |                  |
-    v                  v
-          Results Report
+Benchmark Intelligence should remain an independent layer alongside the existing cost and recommendation logic.
 
-The existing cost engine remains the source of truth for
-cost calculations.
+```text
+             Workload Input
+                   |
+          +--------+--------+
+          |                 |
+          v                 v
+    Existing Cost      Benchmark Data
+       Engine             Adapter
+          |                 |
+          v                 v
+    Cost-Based         Benchmark Evidence
+    Alternatives            |
+          |                 v
+          |           Suitability Evaluation
+          |                 |
+          +--------+--------+
+                   |
+                   v
+             Results Report
+```
 
-Benchmark intelligence provides additional evidence for
-recommendations. It must not modify token pricing, usage,
-or monthly cost calculations.
+The existing cost engine remains the source of truth for cost calculations.
 
-## 9. Implementation phases
+The benchmark layer provides additional evidence for evaluating alternatives. It must not modify token usage, pricing inputs, or monthly cost calculations.
+
+## 9. Implementation Roadmap
 
 - [x] Define benchmark integration principles.
-- [ ] Add canonical benchmark model identifiers.
+- [ ] Establish canonical benchmark model identifiers.
 - [ ] Create a server-side benchmark data adapter.
-- [ ] Add workload-specific benchmark matching.
-- [ ] Add benchmark-aware recommendation ranking.
-- [ ] Display benchmark evidence in expandable report details.
-- [ ] Test missing data and API failure behaviour.
-- [ ] Verify attribution and data licensing before deployment.
+- [ ] Implement workload-specific benchmark matching.
+- [ ] Define evidence-based suitability criteria.
+- [ ] Introduce benchmark-aware recommendation evaluation.
+- [ ] Display benchmark evidence in report details.
+- [ ] Test missing-data and external API failure scenarios.
+- [ ] Verify attribution, API permissions, and licensing.
 
-## 10. Success criteria
+## 10. Success Criteria
 
-The integration is successful when:
+The proposed integration will be considered successful when:
 
-- Existing cost reports continue working.
-- Benchmark data does not change cost calculations.
-- Cross-provider model comparisons are supported.
-- Recommendations explain their evidence.
-- Missing scores do not break the application.
-- No unsupported quality-equivalence claims are made.
+- Existing cost calculations remain unchanged.
+- Cost reports continue working without benchmark data.
+- Cross-provider comparisons use consistent model identities.
+- Benchmark evidence is relevant to the workload.
+- Scores include their source and version.
+- Recommendations explain the evidence behind suitability claims.
+- Missing data does not break the application.
+- No unsupported quality-equivalence claims are presented.
+
+## 11. Current Status
+
+Benchmark Intelligence is a documented future enhancement, not a completed application feature.
+
+Meterline's current recommendation workflow uses configured quality-tier classifications and deterministic pricing comparisons.
+
+The proposed benchmark layer would extend that workflow with independent performance evidence while preserving the existing cost engine.

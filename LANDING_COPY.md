@@ -1,93 +1,103 @@
 # Meterline — Landing Page Copy
 
-## Hero Section
+## 1. Hero Section
 
-### Understand Your AI Workload Costs
+### Know What Your AI Workloads Really Cost.
 
-Understand your LLM spending, compare model alternatives, and discover opportunities to reduce API costs.
+Understand your LLM spending, compare model alternatives, and explore opportunities to make AI applications more cost-efficient.
 
-Meterline Optimizer turns entered workload information into cost estimates and model comparisons.
+Meterline turns your workload information into transparent cost estimates and model comparisons, helping you make more informed AI spending decisions.
 
 **Primary CTA:** Analyze My AI Costs
 
-**Secondary CTA:** Explore How It Works
+**Secondary CTA:** See How It Works
 
-## Problem Section
+## 2. Problem Section
 
-### AI costs can be difficult to compare
+### AI Model Costs Shouldn't Be a Guessing Game.
 
-As AI applications grow, managing LLM expenses becomes more complicated.
+Building AI-powered applications involves choosing models, estimating token usage, and understanding different provider pricing structures.
 
-- Multiple providers with different pricing structures.
-- Unclear monthly token consumption.
-- Difficulty comparing model alternatives.
-- Limited visibility into workload-level spending.
+As workloads grow, comparing these costs can become increasingly difficult.
 
-Meterline Optimizer brings these details into one cost-analysis workflow.
+- Different providers offer different model pricing.
+- Workload-level spending can be difficult to estimate.
+- Choosing a cheaper model requires more than comparing prices.
+- Optimization decisions need clear assumptions and cost comparisons.
 
-## How It Works
+Meterline brings workload information, pricing, and cost analysis together in one workflow.
 
-### 1. Describe Your Workloads
+## 3. How It Works
 
-Enter your AI usage details manually or describe your workloads in natural language.
+### From Workload Description to Cost Analysis.
 
-### 2. Review Your Usage
+**01 — Describe Your Workloads**
 
-Check extracted requests, token estimates, task categories, and quality requirements.
+Enter workload details manually or describe your AI application in natural language.
 
-### 3. Explore Cost Recommendations
+**02 — Review Your Usage**
 
-Compare estimated spending with alternative model choices and understand the reasons behind recommendations.
+Review the structured workload information, including request volume, token estimates, and configured requirements. Correct details before proceeding.
 
-### 4. Save and Share Reports
+**03 — Analyze and Compare**
 
-Generate a report that can be reviewed or shared through a unique link.
+Explore estimated monthly spending and eligible model alternatives based on the available pricing information and workload assumptions.
 
-## Features Section
+**04 — Save and Share**
 
-### Built for Better AI Cost Decisions
+Save your analysis and access its report through a shareable link.
+
+## 4. Features Section
+
+### Everything You Need to Explore AI Workload Costs.
 
 **Workload Analysis**
 
-Understand the cost of individual AI workloads.
+Estimate monthly spending using workload-level request and token assumptions.
 
-**Model Comparison**
+**Cross-Provider Model Comparison**
 
-Explore available model alternatives across supported providers.
+Explore eligible alternatives across supported model providers.
 
-**Cost Breakdown**
+**Transparent Cost Breakdown**
 
-View estimated current and recommended monthly spending.
+Understand estimated input costs, output costs, and overall workload spending.
 
-**AI-Assisted Intake**
+**AI-Assisted Workload Intake**
 
-Convert natural-language descriptions into structured workload information.
+Turn natural-language descriptions into structured workload information that can be reviewed and corrected.
+
+**Model Recommendations**
+
+Identify potentially lower-cost alternatives using pricing information and configured requirements.
 
 **Shareable Reports**
 
-Save and share analysis results using public report links.
+Save analysis results and revisit them through report links.
 
-## Trust Section
+## 5. Trust Section
 
-### Transparent Estimates. Clear Assumptions.
+### Clear Calculations. Understandable Recommendations.
 
-Meterline is designed to explain its recommendations rather than simply display a cheaper model.
+Cost optimization should be based on transparent assumptions, not unexplained suggestions.
 
-Review workload assumptions, compare available options, and validate model quality before making production changes.
+Meterline separates AI-assisted workload extraction from deterministic cost calculations.
 
-Estimates are indicative and depend on the accuracy of supplied usage information and pricing data.
+You can review the workload information, understand the estimated spending, and evaluate alternative models before making production changes.
 
-## Final CTA
+**Important:** Estimates depend on supplied workload assumptions and the accuracy and availability of model pricing information. Recommendations do not guarantee equivalent output quality or actual savings.
+
+## 6. Final Call to Action
 
 ### Make Your AI Spending Easier to Understand.
 
-Get a clearer picture of your LLM workloads and explore potential optimization opportunities.
+Explore your workload costs, compare model alternatives, and make more informed decisions about your AI infrastructure.
 
 **CTA:** Start Analyzing Your Workloads
 
-## Footer
+## 7. Footer
 
-Meterline — LLM Cost Optimization
+**Meterline — LLM Cost Optimization**
 
 Understand your usage. Compare your options. Make informed AI spending decisions.
 

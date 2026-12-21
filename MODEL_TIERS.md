@@ -1,69 +1,102 @@
-# Meterline Optimizer — Quality Tiers and Model Recommendations
+# Meterline — Quality Tiers and Model Recommendations
 
 ## 1. Purpose
 
-Meterline uses quality-tier classifications to help narrow down model alternatives according to a workload's stated quality requirement.
+Meterline uses configured quality-tier classifications to narrow down model alternatives according to a workload's stated quality requirement.
 
-These classifications provide a practical filtering mechanism before cost comparison. They are catalogue labels, not independently measured quality scores.
+These classifications act as filtering rules within the recommendation engine. They help determine which models are eligible for cost comparison.
 
-## 2. Quality Tiers
+They are catalogue classifications, not independently measured quality scores or guarantees of model performance.
 
-The model catalogue in `lib/pricing.ts` uses three quality tiers:
+## 2. Quality Tier Classification
 
-| Tier | Application meaning |
+The model catalogue in `lib/pricing.ts` defines three quality tiers.
+
+| Tier | Intended classification |
 |---|---|
-| Frontier | Higher-general-capability models for demanding requirements |
+| Frontier | Higher-general-capability models intended for demanding requirements |
 | Balanced | Models positioned for general-purpose workloads |
-| Economy | Lower-cost options for cost-sensitive workloads |
+| Economy | Lower-cost models intended for cost-sensitive workloads |
 
-The tiers are configured classifications. They should not be interpreted as proof of equivalent output quality, benchmark performance, or production suitability.
+These labels help organize the catalogue. They do not establish that models within a tier deliver identical quality or that a model is suitable for every task.
 
 ## 3. Quality Requirement Filtering
 
 The `getAllowedTiers()` function in `lib/calculateCosts.ts` determines which catalogue tiers are eligible for recommendation.
 
-| Workload requirement | Eligible tiers |
+| Configured requirement | Eligible tiers |
 |---|---|
-| Frontier / highest accuracy / must stay | Frontier |
-| Cheapest / lowest cost | Frontier, Balanced, Economy |
-| Good-enough / unspecified | Frontier, Balanced |
+| Frontier / Highest accuracy / Must stay | Frontier |
+| Cheapest / Lowest cost | Frontier, Balanced, Economy |
+| Good enough / Unspecified | Frontier, Balanced |
 
-This filtering helps align the alternatives with the quality preference supplied for a workload.
+This approach provides a simple, deterministic way to apply the user's configured quality preference before comparing costs.
 
-## 4. Recommendation Process
+The filtering is based on catalogue labels rather than live quality evaluations.
 
-The `getModelRecommendations()` function follows this process:
+## 4. Recommendation Algorithm
 
-1. Looks up the current model's pricing.
-2. Determines eligible quality tiers from the workload's quality requirement.
-3. Estimates the current workload's monthly cost.
-4. Filters the catalogue to eligible models.
-5. Excludes preview models and the currently selected model.
-6. Estimates monthly costs for the remaining alternatives.
-7. Keeps alternatives that are cheaper than the current model.
-8. Sorts the alternatives by estimated monthly cost.
-9. Returns up to three recommendations.
+The `getModelRecommendations()` function follows a deterministic sequence:
 
-Recommendations therefore represent cheaper eligible catalogue alternatives based on configured pricing and tier classifications.
+1. Looks up the currently selected model in the pricing catalogue.
+2. Returns no recommendations if the current model is not found.
+3. Determines eligible quality tiers using the configured requirement.
+4. Estimates the current workload's monthly spending.
+5. Returns no recommendations when the estimated current spend is zero or less.
+6. Filters the catalogue to eligible models.
+7. Excludes the currently selected model and preview models.
+8. Estimates the monthly cost of each remaining alternative using the same workload assumptions.
+9. Keeps alternatives with a lower estimated cost than the current model.
+10. Sorts eligible alternatives by estimated monthly cost.
+11. Returns up to three recommendations.
 
-## 5. How to Interpret Recommendations
+This keeps recommendation decisions explainable through pricing data, workload assumptions, and explicit filtering rules.
 
-A recommendation indicates a potential cost-saving alternative under the application's configured pricing and filtering rules.
+## 5. Cost Comparison and Recommendation Interpretation
 
-It does not independently establish that the alternative will produce equivalent results for a particular workload.
+The recommendation engine compares estimated monthly costs using the configured model prices and workload assumptions.
 
-Before switching models in production, users should evaluate output quality, reliability, latency, and task-specific performance using their own workloads.
+A cheaper recommendation indicates a potential cost-saving alternative under the application's current rules.
+
+It does not independently establish equivalent output quality, reliability, latency, or production suitability.
+
+Before switching models, users should evaluate alternatives using representative workloads and their own requirements.
 
 ## 6. Benchmark Evidence
 
-The current recommendation workflow does not use a live benchmark API or measured benchmark results.
+The current recommendation workflow does not use a live benchmark API or independently measured task-specific performance scores.
 
-External benchmark integration is documented separately in `BENCHMARKS.md` as a possible future enhancement.
+The quality tiers are configured catalogue labels. They should not be presented as benchmark results.
 
-Keeping benchmark evidence separate prevents catalogue classifications from being mistaken for independently verified model performance.
+Potential external benchmark references and future evaluation ideas are documented separately in `BENCHMARKS.md`.
 
-## 7. Future Enhancement
+Keeping pricing calculations, catalogue classifications, and external benchmark evidence distinct makes the recommendation process more transparent.
 
-A future version could introduce task-specific suitability evaluation using relevant benchmark evidence and documented quality thresholds.
+## 7. Current Implementation and Future Improvements
 
-Such an enhancement should preserve the existing deterministic cost calculation engine and clearly distinguish measured evidence from estimated suitability.
+The current implementation provides:
+
+- Configured quality-tier classifications.
+- Requirement-based tier filtering.
+- Pricing-based monthly cost comparisons.
+- Exclusion of preview models from recommendations.
+- Sorting by estimated cost.
+- A maximum of three recommendations.
+
+Future improvements could include:
+
+- Task-specific model evaluation.
+- Integration of relevant and independently verified benchmark evidence.
+- User-defined quality thresholds.
+- Evaluation using representative workload samples.
+- Additional consideration of latency and reliability.
+
+These improvements should be introduced only when supported by reliable evidence and should preserve the deterministic cost calculation engine.
+
+## 8. Design Principle
+
+Meterline treats cost estimation and model suitability as related but distinct decisions.
+
+The cost engine calculates estimated spending. The recommendation rules identify cheaper alternatives that meet configured catalogue filters.
+
+The final decision to use a model should still consider real workload performance and the application's quality requirements.

@@ -1,104 +1,133 @@
 # Meterline Optimizer — Implementation Log
 
-This document records the major implementation stages, technical decisions, and verification completed during the development of Meterline Optimizer.
+This log documents the major development milestones, implementation work, engineering decisions, and verification completed during the development of Meterline Optimizer.
 
-## 1. Project Setup and Application Structure
+## 1. Project Foundation and Application Structure
 
-### Work Completed
+**Date:** 16 December 2026
+
+### Work completed
 - Created the application using Next.js, React, TypeScript, and Tailwind CSS.
-- Established the App Router structure and organized application code into pages, components, API routes, and utility modules.
-- Built the landing page and shared navigation.
-- Set up the development environment and project dependencies.
+- Established the Next.js App Router structure.
+- Organized the codebase into pages, reusable components, API routes, and utility modules.
+- Built the initial landing page and shared navigation.
+- Configured the development environment and project dependencies.
 
-### Technical Decisions
-- Used Next.js App Router to organize pages and backend endpoints.
-- Used TypeScript for structured data and type safety.
-- Used reusable React components to keep the interface organized.
+### Engineering decisions
+- Selected Next.js App Router to organize frontend pages and backend endpoints.
+- Used TypeScript to improve data structure consistency and type safety.
+- Used reusable React components to keep the application maintainable.
 
-## 2. Workload Input and Persistence
+## 2. Workload Management and User Input
 
-### Work Completed
-- Built the workload input interface.
-- Added provider, model, task type, and quality requirement fields.
-- Implemented multiple workload support, including adding, removing, and editing individual workloads.
-- Added browser-based persistence using localStorage.
-- Supported manual entry and review of workload information.
+**Date:** 16 December 2026
 
-### Technical Decisions
-- Used React state to manage workload data.
-- Used browser effects to load and persist saved workloads.
-- Kept workload entries independent so editing one does not unintentionally overwrite another.
+### Work completed
+- Built the workload input interface with provider, model, task type, and quality requirement fields.
+- Implemented support for multiple workloads.
+- Added functionality to create, edit, and remove individual workloads.
+- Implemented browser-based persistence using localStorage.
+- Supported manual workload entry and review.
+
+### Engineering decisions
+- Used React state to manage workload information.
+- Used browser effects to restore and persist saved workloads.
+- Kept individual workload entries independent to make editing and management predictable.
 
 ## 3. AI-Assisted Workload Intake
 
-### Work Completed
+**Date:** 17–18 December 2026 (provisional; original feature commit date not yet confirmed)
+
+### Work completed
 - Integrated Groq for natural-language workload extraction.
-- Added an API endpoint to convert workload descriptions into structured information.
-- Configured structured JSON output for the extraction workflow.
-- Added Zod validation for the generated workload data.
-- Included inferred-field information so users can identify values that were inferred.
-- Retained manual entry and correction as part of the workflow.
+- Implemented the workload intake API endpoint.
+- Configured structured JSON responses using the `openai/gpt-oss-20b` model.
+- Added Zod validation for extracted workload data.
+- Included inferred-field information to identify values that may need user confirmation.
+- Preserved manual entry and correction when AI extraction is incomplete or unsuitable.
 
-### Technical Decisions
-- Kept AI extraction separate from deterministic cost calculations.
-- Used server-side API handling for the external AI request.
-- Validated extracted data before it enters the workload workflow.
-- Treated extracted values as reviewable input rather than verified usage records.
+### Engineering decisions
+- Kept AI-assisted extraction separate from the cost calculation engine.
+- Handled external AI requests through server-side API routes.
+- Validated generated data before using it in the application.
+- Treated extracted information as a proposal for user review, not as verified usage data.
 
-## 4. Cost Calculation and Model Recommendations
+## 4. Pricing Engine and Model Recommendations
 
-### Work Completed
+**Date:** 17–18 December 2026
+
+### Work completed
 - Created a centralized model pricing catalogue.
 - Implemented model pricing lookup and monthly cost estimation.
 - Added workload-level and combined cost analysis.
-- Added caching-related savings estimation where the required pricing information is available.
-- Implemented quality-tier filtering for model alternatives.
-- Added cost-based recommendations for eligible models that are cheaper than the current selection.
+- Implemented caching-related savings estimation when the necessary pricing information is available.
+- Added quality-tier eligibility rules for model alternatives.
+- Implemented cost-based recommendations for eligible models that are cheaper than the current selection.
 - Displayed cost comparisons and potential savings in the results workflow.
 
-### Technical Decisions
-- Kept cost calculations deterministic and separate from AI extraction.
-- Used configured pricing information rather than asking an AI model to calculate costs.
-- Applied quality-tier eligibility rules before comparing alternatives.
-- Did not include unverified batch or committed-capacity discounts in optimized cost calculations.
+### Engineering decisions
+- Kept calculations deterministic and independent of AI-generated responses.
+- Used configured pricing data instead of asking an LLM to calculate costs.
+- Applied quality-tier rules before evaluating alternatives.
+- Avoided including unverified batch or committed-capacity discounts in optimized cost estimates.
 
-## 5. Results, Reports, and Integrations
+## 5. Reports and External Service Integrations
 
-### Work Completed
+**Date:** 20 December 2026
+
+### Work completed
 - Built the results and workload analysis pages.
 - Added report-saving functionality.
 - Integrated Supabase for report and lead data storage.
-- Added report retrieval through the application's report routes.
+- Implemented report retrieval through backend API routes.
 - Integrated Resend for report-related email delivery.
 - Added lead capture functionality.
-- Organized the application into separate pages and API routes for these workflows.
+- Organized these workflows into separate application pages and API endpoints.
 
-### Technical Decisions
+### Engineering decisions
 - Kept report storage and retrieval in backend routes.
 - Used environment variables for external service configuration.
-- Separated report generation from the core cost calculation logic.
+- Separated report workflows from the core cost calculation logic.
 
-## 6. Validation and Build Verification
+## 6. Automated Testing, CI, and Final Verification
 
-### Work Completed
-- Added server-side validation for AI-generated workload information.
-- Ran the project's ESLint command successfully.
-- Ran the production build successfully.
-- Verified that TypeScript compilation and static page generation completed during the build.
+**Date:** 21 December 2026
 
-### Verification Commands
+### Work completed
+- Added automated tests using Vitest.
+- Created a cost calculation test suite covering eight scenarios.
+- Tested known and unknown model lookups, cost calculations, pricing availability, and recommendation edge cases.
+- Added the automated test command to the GitHub Actions CI workflow.
+- Configured CI to run dependency installation, automated tests, ESLint, and the production build.
+- Ran the production build successfully in the development environment.
+
+### Verification
+The following commands completed successfully during local verification:
 
 ```bash
+npm run test
 npm run lint
 npm run build
 ```
 
-Both commands completed successfully in the development environment during final verification.
+The automated test suite passed all eight tests. The GitHub Actions workflow also completed successfully after the test step was added.
 
-## 7. Development Learnings
+### Engineering decisions
+- Added automated tests around the deterministic cost engine because calculation correctness is central to the application's purpose.
+- Included tests in CI so future changes can be checked automatically.
+- Used linting and production builds as additional checks for code quality and deployment readiness.
 
-The development process involved working with multiple independent workloads, structured AI responses, external APIs, model pricing data, database operations, and report generation.
+## Development Learnings
 
-Important design decisions included separating AI-assisted extraction from deterministic calculations, allowing users to review inferred information, and avoiding unsupported savings assumptions.
+Building Meterline involved connecting several parts of a full-stack application: workload management, structured AI responses, external APIs, pricing data, deterministic calculations, database operations, and report workflows.
 
-The project now brings workload input, cost estimation, model alternatives, and report workflows together in one application.</WritingBlock
+Some of the most important engineering decisions were:
+
+- Separating AI-assisted extraction from deterministic cost calculations.
+- Allowing users to review and correct inferred workload information.
+- Centralizing pricing information to make calculations consistent.
+- Applying explicit eligibility rules before recommending alternatives.
+- Avoiding unsupported savings assumptions.
+- Adding automated tests and CI checks to improve confidence in future changes.
+
+Meterline brings workload intake, cost estimation, model comparisons, and report workflows together in one application.
