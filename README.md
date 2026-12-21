@@ -1,332 +1,719 @@
-# Meterline Optimizer
+ <div align="center">
 
-Meterline Optimizer is a Next.js application for estimating the monthly cost of AI workloads and comparing the configured model with lower-cost alternatives. Users can enter workload details manually or describe an application in plain language. The application uses AI to extract a proposed workload structure, then asks the user to review it before cost calculations are shown.
+# ⚡ Meterline Optimizer
 
-## Project objective
+### Understand Your AI Workloads. Make Every Token Count.
 
-AI applications may use a different model for every task, but model prices and task requirements are not always compared in one place. This project makes an entered workload easier to analyse by separating token volume, model pricing, task suitability and quality preferences.
+An LLM cost analysis platform that helps developers understand AI spending, compare model alternatives, and identify potential cost-saving opportunities.
 
-The objective is to provide planning estimates and a clear comparison of model options. It does not replace provider billing reports or prove that a new model will produce equivalent output.
+**Analyze smarter. Compare better. Spend efficiently.**
 
-## Problem and solution
+<br/>
 
-### Problem
+### 🚀 [EXPLORE THE LIVE APPLICATION](https://meterline-optimizer-5q4q.vercel.app)
 
-Language models have different input and output token prices. As workloads grow, changing models or prompt sizes can create significant cost differences. Choosing a model without considering monthly request volume, token usage, task type and quality needs can lead to unnecessary spending.
+<br/>
 
-### Solution
+`Next.js 16` · `React 19` · `TypeScript` · `Tailwind CSS 4`
 
-Meterline Optimizer:
+</div>
 
-1. collects workload information;
-2. estimates monthly input and output costs from a configured pricing catalogue;
-3. applies an optional repeated-prefix cache estimate;
-4. filters alternative models according to quality requirements;
-5. ranks lower-cost alternatives using a transparent task-suitability heuristic; and
-6. presents monthly totals, savings and a saved public report.
+---
 
-The practical value is a quick planning comparison. Actual savings depend on provider billing, real usage, cache behaviour and output quality.
+## 📸 Platform Preview
 
-## How it works
+Take a look inside Meterline, from configuring AI workloads to analysing costs and exploring model alternatives.
 
-1. Open `/workload`.
-2. Describe the workload in natural language or enter the fields manually.
-3. For AI extraction, the browser sends the description to `POST /api/intake`.
-4. Groq returns a proposed JSON structure. Zod validates that structure.
-5. Extracted fields are marked as inferred so they can be corrected.
-6. The user submits the workload form.
-7. `/result` loads the workload data from browser `localStorage`.
-8. `lib/calculateCosts.ts` finds catalogue prices and calculates current and recommended costs.
-9. The dashboard shows totals, a cost chart and expandable workload comparisons.
-10. The user can save the report and optionally receive a shareable link by email.
+### 01. Landing Page
 
-## Main features
+![Meterline Landing Page](screenshots/homepage.png)
 
-- Multiple workload entries with add and remove actions.
-- Manual provider/model, task and quality selection.
-- Groq-assisted workload extraction.
-- Missing and inferred field indicators.
-- Browser persistence for unfinished workloads.
-- Input and output token cost estimates.
-- Repeated-prefix cache savings estimates.
-- Quality-tier filtering and task-suitability ranking.
-- Monthly and annualised potential-savings summaries.
-- Saved public reports stored in Supabase.
-- Report-link delivery through Resend.
-- Lead details associated with a report.
+### 02. Workload Configuration
 
-## Technology stack
+Configure AI workloads manually or describe your application in natural language.
 
-| Area | Technology |
-|---|---|
-| Framework | Next.js 16 App Router |
-| UI | React 19, TypeScript |
-| Styling | Tailwind CSS 4 |
-| Validation | Zod |
-| Workload extraction and help | Groq Chat Completions API |
-| Report and lead storage | Supabase PostgreSQL |
-| Email | Resend |
-| Deployment | Vercel, as documented for the existing deployment workflow |
+![Workload Configuration](screenshots/workload-top.png)
 
-## Project structure
+![Workload Configuration Details](screenshots/workload-bottom.png)
+
+### 03. Cost Analysis Dashboard
+
+View estimated spending, potential savings, and workload-level cost insights.
+
+![Cost Analysis Dashboard](screenshots/cost-top.png)
+
+### 04. Model Comparison
+
+Explore lower-cost model alternatives and compare their estimated monthly expenses.
+
+![Model Cost Comparison](screenshots/cost-model-comparison.png)
+
+### 05. Shareable Analysis Report
+
+Save your analysis and access it through a shareable report.
+
+![Generated Report](screenshots/report.png)
+
+---
+
+## 🎯 Project Objective
+
+AI applications often use different language models for different tasks. However, understanding how model choices, token consumption, and monthly request volumes affect overall spending can be challenging.
+
+Meterline Optimizer aims to simplify this process by bringing workload information, model pricing, cost estimation, and alternative model comparisons together in one application.
+
+The goal is to help developers make more informed decisions about their LLM spending through transparent, assumption-based cost estimates.
+
+> Meterline provides planning estimates and model comparisons. It does not replace provider billing reports or guarantee equivalent output quality when switching models.
+
+## 💡 The Problem
+
+Language models have different input and output token prices. As AI applications scale, even small differences in model pricing can affect monthly operating costs.
+
+Choosing a model without considering workload volume, token consumption, and quality requirements can result in unnecessary spending.
+
+Developers need a simpler way to:
+
+- Understand their estimated monthly AI expenses.
+- Analyse input and output token consumption.
+- Compare the costs of different models.
+- Identify potentially cheaper alternatives.
+- Understand the assumptions behind estimated savings.
+
+## 💻 The Solution
+
+Meterline Optimizer provides a structured workflow for analysing AI workloads.
+
+It allows users to:
+
+1. Enter workload information manually or describe an application in natural language.
+2. Convert descriptions into structured workload information using AI-assisted extraction.
+3. Review and correct inferred information before analysis.
+4. Estimate monthly input and output token costs.
+5. Estimate caching-related savings when the required pricing information is available.
+6. Filter model alternatives according to quality-tier preferences.
+7. Compare estimated costs and identify cheaper eligible models.
+8. Save analysis results and share reports.
+
+The result is a practical cost-planning tool that makes LLM spending easier to understand.
+
+---
+
+## ⚙️ How It Works
+
+Meterline follows a structured workflow:
+
+| Step | Process | Description |
+|---|---|---|
+| 01 | Workload Input | Enter workload details manually or describe an AI application. |
+| 02 | AI Extraction | Groq converts natural-language descriptions into proposed structured data. |
+| 03 | Validation | Zod validates extracted information before it is presented for review. |
+| 04 | User Review | Users can correct inferred values and complete missing fields. |
+| 05 | Cost Calculation | The calculation engine estimates monthly input and output costs. |
+| 06 | Model Comparison | Eligible lower-cost alternatives are identified using quality-tier filters. |
+| 07 | Dashboard | Results, estimated savings, and workload comparisons are displayed. |
+| 08 | Reporting | Users can save their analysis and share a report link. |
+
+### Application Flow
 
 ```text
-app/
-  page.tsx                 Landing page
-  workload/page.tsx        Workload configuration
-  result/page.tsx          Dashboard and recommendations
-  report/[id]/page.tsx     Public saved report
-  api/intake/route.ts      Groq workload extraction
-  api/help/route.ts        Workload-field help
-  api/leads/route.ts       Lead storage and email
-  api/reports/[id]/route.ts Report retrieval
-  reports/route.ts         Report creation
-components/
-  WorkloadForm.tsx         Workload entry and correction
-  SaveReportButton.tsx     Report and lead workflow
-  Navbar.tsx               Shared navigation
-lib/
-  calculateCosts.ts        Cost and recommendation logic
-  pricing.ts               Configured model catalogue
-  supabaseAdmin.ts         Supabase server client
+        User
+         |
+         v
+   Workload Input
+         |
+         v
+  Manual Entry / AI Intake
+         |
+         v
+   Groq JSON Extraction
+         |
+         v
+    Zod Validation
+         |
+         v
+    User Review
+         |
+         v
+   Cost Calculation
+         |
+         v
+  Model Recommendations
+         |
+         v
+   Results Dashboard
+         |
+         v
+   Save & Share Report
 ```
 
-## Installation and setup
+---
+
+## ✨ Key Features
+
+### 1. Multi-Workload Management
+
+- Create multiple workload entries.
+- Add, edit, and remove workloads independently.
+- Configure provider and model information.
+- Enter monthly request volume and token consumption.
+- Store unfinished workload information in browser localStorage.
+
+### 2. AI-Assisted Workload Intake
+
+Users can describe their AI application in plain language instead of manually filling every field.
+
+The application uses Groq to extract a proposed workload structure.
+
+- Structured JSON output.
+- Server-side Zod validation.
+- Indicators for inferred fields.
+- Manual correction before submission.
+- Manual entry remains available if extraction fails.
+
+### 3. LLM Cost Estimation
+
+The cost engine calculates estimated monthly spending using configured model prices.
+
+It considers:
+
+- Monthly request volume.
+- Input tokens per request.
+- Output tokens per request.
+- Configured input token pricing.
+- Configured output token pricing.
+
+### 4. Caching-Related Savings
+
+Meterline can estimate potential savings from repeated prompt prefixes when cached-input pricing is available in the configured catalogue.
+
+The calculation uses the user's repeated-prefix share and the difference between normal and cached input pricing.
+
+### 5. Model Recommendations
+
+The recommendation engine identifies cheaper alternatives based on configured model pricing and quality-tier requirements.
+
+It filters eligible models, excludes preview models and the currently selected model, calculates their estimated monthly costs, and returns up to three cheaper alternatives.
+
+### 6. Cost Analysis Dashboard
+
+The dashboard provides:
+
+- Current estimated monthly spending.
+- Estimated optimized monthly spending.
+- Potential monthly savings.
+- Annualised savings estimates.
+- Workload counts and pricing coverage.
+- Cost distribution visualizations.
+- Current-versus-recommended model comparisons.
+- Expandable workload-level analysis.
+
+### 7. Shareable Reports
+
+- Save analysis reports to Supabase.
+- Generate a unique report identifier.
+- Access saved reports through public report links.
+- Associate optional lead information with a report.
+- Send report links through Resend.
+
+---
+
+## 🛠️ Technology Stack
+
+| Category | Technology | Purpose |
+|---|---|---|
+| Framework | Next.js 16 | Application framework and routing |
+| Frontend | React 19 | Interactive user interface |
+| Language | TypeScript | Type-safe application development |
+| Styling | Tailwind CSS 4 | Responsive UI styling |
+| Validation | Zod | Structured data validation |
+| AI Integration | Groq Chat Completions API | Natural-language workload extraction and help |
+| Database | Supabase PostgreSQL | Report and lead storage |
+| Email | Resend | Report-link email delivery |
+| Deployment | Vercel | Application hosting |
+
+---
+
+## 🏗️ Project Structure
+
+```text
+meterline-optimizer/
+│
+├── app/
+│   ├── page.tsx
+│   ├── workload/
+│   │   └── page.tsx
+│   ├── result/
+│   │   └── page.tsx
+│   ├── report/
+│   │   └── [id]/
+│   │       └── page.tsx
+│   ├── api/
+│   │   ├── intake/
+│   │   │   └── route.ts
+│   │   ├── help/
+│   │   │   └── route.ts
+│   │   ├── leads/
+│   │   │   └── route.ts
+│   │   └── reports/
+│   │       └── [id]/
+│   │           └── route.ts
+│   └── reports/
+│       └── route.ts
+│
+├── components/
+│   ├── WorkloadForm.tsx
+│   ├── SaveReportButton.tsx
+│   └── Navbar.tsx
+│
+├── lib/
+│   ├── calculateCosts.ts
+│   ├── pricing.ts
+│   └── supabaseAdmin.ts
+│
+├── screenshots/
+│   ├── homepage.png
+│   ├── workload-top.png
+│   ├── workload-bottom.png
+│   ├── cost-top.png
+│   ├── cost-model-comparison.png
+│   └── report.png
+│
+├── public/
+├── README.md
+├── package.json
+└── ...
+```
+
+---
+
+## 🚀 Getting Started
+
+Follow these steps to run Meterline Optimizer locally.
 
 ### Prerequisites
 
-- Node.js compatible with the installed Next.js and package dependencies.
+Make sure you have:
+
+- Node.js compatible with the installed Next.js dependencies.
 - npm.
-- A Groq API key for workload extraction and help.
-- A Supabase project and service-role credentials for report saving.
+- A Groq API key for AI-assisted extraction and help.
+- A Supabase project for report and lead storage.
 - A Resend API key and verified sender for email delivery.
 
-### Install
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/anjali1521/meterline-optimizer.git
+```
+
+### 2. Navigate to the Project
+
+```bash
+cd meterline-optimizer
+```
+
+### 3. Install Dependencies
 
 ```bash
 npm install
 ```
 
-### Environment variables
+### 4. Configure Environment Variables
 
-Create `.env.local` in the project root. Use placeholder values only:
+Create a `.env.local` file in the project root.
+
+Add the following variables:
 
 ```dotenv
 GROQ_API_KEY=your-groq-api-key
+
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
+
 RESEND_API_KEY=your-resend-api-key
 RESEND_FROM_EMAIL=sender@your-verified-domain.example
+
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```
 
-Variable names are defined in `app/api/intake/route.ts`, `app/api/help/route.ts`, `lib/supabaseAdmin.ts`, `app/api/leads/route.ts` and `app/api/reports/[id]/route.ts`. Do not put a Supabase service-role key or provider API key in a public browser variable.
+**Security note:** Never expose your Groq API key, Resend API key, or Supabase service-role key in client-side code or public environment variables.
 
-### Run locally
-
-```bash
-npm run dev
-```
-
-Open `http://localhost:3000`.
-
-Useful scripts from `package.json`:
+### 5. Start the Development Server
 
 ```bash
 npm run dev
-npm run build
-npm run start
-npm run lint
 ```
 
-## Cost calculation methodology
-
-The configured catalogue stores USD prices per one million input or output tokens.
-
-Input cost:
+Open the application:
 
 ```text
-inputCost = inputTokens × monthlyRequests × inputPricePerMillion / 1,000,000
+http://localhost:3000
 ```
 
-Output cost:
+### Available Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm run build` | Create a production build |
+| `npm run start` | Start the production server |
+| `npm run lint` | Run ESLint validation |
+
+---
+
+## 🧮 Cost Calculation Methodology
+
+Meterline uses a configured model pricing catalogue to estimate monthly input and output token expenses.
+
+Prices are stored in USD per one million tokens.
+
+### Input Cost
 
 ```text
-outputCost = outputTokens × monthlyRequests × outputPricePerMillion / 1,000,000
+inputCost =
+(inputTokens × monthlyRequests × inputPricePerMillion)
+÷ 1,000,000
 ```
 
-Monthly current spend:
+### Output Cost
+
+```text
+outputCost =
+(outputTokens × monthlyRequests × outputPricePerMillion)
+÷ 1,000,000
+```
+
+### Current Monthly Spend
 
 ```text
 currentSpend = inputCost + outputCost
 ```
 
-When a cached-input price and repeated-prefix share are available, the engine estimates:
+### Caching Savings Estimate
+
+When cached-input pricing and a repeated-prefix share are available, the engine estimates:
 
 ```text
 cachingSavings =
-  inputCost × repeatedPrefixShare ×
-  (1 - cachedInputPricePerMillion / inputPricePerMillion)
-
-estimatedSpend = max(0, currentSpend - cachingSavings)
+inputCost × repeatedPrefixShare ×
+(1 - cachedInputPricePerMillion / inputPricePerMillion)
 ```
 
-The repeated-prefix share accepts a fraction or percentage and is capped at 100%. Batch and capacity savings are currently set to zero in `lib/calculateCosts.ts`; their UI fields do not increase savings without verified pricing logic.
-
-Estimated savings and annualised savings:
+### Estimated Spend After Caching
 
 ```text
-monthlySavings = max(0, currentMonthlySpend - optimizedMonthlySpend)
+estimatedSpend =
+max(0, currentSpend - cachingSavings)
+```
+
+### Monthly and Annualised Savings
+
+```text
+monthlySavings =
+max(0, currentMonthlySpend - optimizedMonthlySpend)
+
 annualSavings = monthlySavings × 12
 ```
 
-All figures are estimates based on entered workloads and the configured catalogue. Provider billing can differ after cache hit rates, context limits, peak/off-peak rates, taxes, batch pricing or contractual discounts are considered.
+The repeated-prefix share can be provided as a fraction or percentage and is capped at 100%.
 
-## Model recommendations
+**Important calculation assumptions:**
 
-Meterline Optimizer uses a quality-tier-based recommendation engine to identify lower-cost alternatives for an existing AI workload.
+- Batch-processing savings are currently not applied.
+- Committed-capacity discounts are currently not applied.
+- Caching estimates depend on available cached-input pricing and the entered repeated-prefix share.
+- Annualised savings are projections based on the monthly estimate, not guaranteed future savings.
 
-The recommendation logic is implemented in `getModelRecommendations()` in `lib/calculateCosts.ts`.
+Actual provider billing may differ because of cache hit rates, context limits, pricing changes, taxes, contractual discounts, and other billing conditions.
 
-### Quality tiers
+---
 
-| Tier | Role |
+## 🤖 Model Recommendation Methodology
+
+Meterline uses a quality-tier-based recommendation engine to identify lower-cost alternatives for an existing workload.
+
+The recommendation logic is implemented in:
+
+```text
+lib/calculateCosts.ts
+```
+
+### Quality Tiers
+
+| Tier | Description |
 |---|---|
 | Frontier | Higher-quality model category |
 | Balanced | General-purpose model category |
 | Economy | Cost-focused model category |
 
-### Recommendation process
+These tiers are catalogue classifications, not independently measured benchmark scores.
 
-1. Verify that the current provider and model have configured pricing.
-2. Determine eligible quality tiers from the user's quality requirement.
-3. Exclude the currently selected model.
-4. Exclude models marked as preview.
-5. Estimate the monthly expenditure of eligible alternatives using the same workload assumptions.
-6. Retain alternatives with lower estimated costs than the current model.
-7. Sort alternatives from lowest to highest estimated monthly cost.
-8. Return up to three recommendations.
+### Recommendation Process
 
-### Quality requirement filtering
+The `getModelRecommendations()` function follows these steps:
 
-- Frontier, highest, or must-stay requirements allow Frontier models only.
-- Economy, cheapest, or lowest requirements allow Frontier, Balanced, and Economy models.
-- Balanced, good enough, or unspecified requirements allow Frontier and Balanced models.
+1. Checks whether the current provider and model have configured pricing.
+2. Determines eligible quality tiers based on the user's quality requirement.
+3. Excludes the currently selected model.
+4. Excludes models marked as preview.
+5. Calculates estimated monthly spending for eligible alternatives.
+6. Retains alternatives that are cheaper than the current model.
+7. Sorts alternatives by estimated monthly cost.
+8. Returns up to three recommendations.
 
-Recommendations are based on configured pricing and quality-tier metadata. The quality tiers are catalogue classifications, not independently measured benchmark scores.
+### Quality Requirement Filtering
 
-The recommendation engine identifies cost-saving candidates; it does not guarantee equivalent output quality or task performance.
+| User Requirement | Eligible Model Tiers |
+|---|---|
+| Frontier / Highest / Must Stay | Frontier |
+| Balanced / Good Enough / Unspecified | Frontier, Balanced |
+| Economy / Cheapest / Lowest | Frontier, Balanced, Economy |
 
-## Workload extraction
+The engine prioritises the user's configured quality-tier preference while identifying lower-cost alternatives.
 
-Users can type a description under 5,000 characters on `/workload`. `POST /api/intake` sends it to Groq `openai/gpt-oss-20b` at temperature 0 and requests JSON.
+**Recommendation disclaimer:** The current recommendation engine uses pricing and quality-tier metadata. It does not independently measure task-specific suitability or guarantee equivalent output quality or performance.
 
-The extracted fields are:
+---
 
-- provider;
-- model;
-- monthly request count;
-- input tokens per request;
-- output tokens per request;
-- task type;
-- quality requirement;
-- repeated-prefix share;
-- batch-eligible share;
-- inferred field names.
+## 🧠 AI-Assisted Workload Extraction
 
-Zod validates the JSON structure. Manual entry remains available if extraction returns no result or fails validation. The form displays which fields were inferred and lets users correct every value. Unknown numerical values are left missing or null rather than assumed to be zero.
+Meterline allows users to describe an AI application in natural language.
 
-Before submission, the form requires:
+For example:
 
-- a valid provider/model pair;
-- a positive whole-number monthly request count;
-- non-negative whole-number token counts;
-- percentages between 0 and 100; and
-- a recognised task type and quality option.
+```text
+I am building a customer support chatbot
+that receives around 50,000 requests monthly.
+Each request uses approximately 1,000 input tokens
+and generates 300 output tokens.
+```
 
-## Dashboard
+The application sends the description to:
 
-The result page at `/result` shows:
+```text
+POST /api/intake
+```
 
-- current monthly cost;
-- estimated monthly cost after recommendations;
-- monthly savings;
-- annualised savings;
-- current spend distribution;
-- current-versus-recommended cost bars;
-- workload counts, pricing coverage and alternative counts;
-- expandable model comparisons for each workload.
+The backend uses the Groq Chat Completions API with the configured model:
 
-The page reads workloads from `meterline-workloads` in browser `localStorage`.
+```text
+openai/gpt-oss-20b
+```
 
-## Reports
+The extraction process requests structured JSON at temperature 0.
 
-The save workflow posts report data to `POST /reports`, a Next.js route that validates and inserts it into the Supabase `reports` table. It returns a UUID and share URL. A public report is available at `/report/[id]`.
+### Extracted Information
 
-Users may enter an email and optional lead information. `POST /api/leads` verifies the report, saves lead details in Supabase and sends the link using Resend. The lead endpoint includes an in-memory 10-minute, five-submission limit per IP, but it is not shared across serverless instances.
+The proposed workload structure includes:
 
-## Limitations and assumptions
+- Provider.
+- Model.
+- Monthly requests.
+- Input tokens per request.
+- Output tokens per request.
+- Task type.
+- Quality requirement.
+- Repeated-prefix share.
+- Batch-eligible share.
+- Inferred field names.
 
-- Prices and model identifiers in `lib/pricing.ts` are catalogue values that require ongoing verification.
-- The repository does not include independent benchmark tests or measured output-quality evidence.
-- Task suitability is heuristic-based.
-- Preview models are excluded from recommendations.
-- Cache savings assume an entered repeated-prefix share and available cached-input pricing.
-- Batch, committed capacity and peak/off-peak discounts are not calculated.
-- Natural-language extraction can be uncertain and must be reviewed.
-- Local storage is browser-specific and is not an account database.
-- Public saved reports contain the submitted cost snapshot and should not include confidential workload data.
-- There is no complete analytics dashboard or guaranteed production data source.
+### Validation and User Review
 
-## Future improvements
+Zod validates the extracted structure before it is returned to the application.
 
-- Add verified, versioned benchmark and task-evaluation data.
-- Verify and refresh provider prices regularly.
-- Support more provider pricing conditions and batch/committed usage tiers.
-- Add server-side workload or account persistence.
-- Add persistent rate limiting and API usage monitoring.
-- Increase automated test coverage for calculations, APIs and the UI.
-- Add report export formats if requested.
-- Improve accessibility and mobile behaviour through testing.
-## Project Implementation Overview
+The workload form then:
 
-Meterline Optimizer brings AI workload intake, deterministic cost estimation, model comparisons, and shareable reporting together in one application.
+- Highlights inferred information.
+- Allows users to correct extracted values.
+- Keeps manual entry available.
+- Requires valid workload details before submission.
+- Avoids automatically treating unknown numerical values as zero.
 
-### Core Implementation
+AI extraction is an assistance feature. Users should review the proposed values before relying on the resulting estimates.
 
-| Area | What I Built | Technology / Implementation |
+---
+
+## 📊 Results Dashboard
+
+The dashboard is available at:
+
+```text
+/result
+```
+
+It displays the results of the configured workloads.
+
+### Dashboard Insights
+
+| Metric | Description |
+|---|---|
+| Current Monthly Cost | Estimated spending using the configured models |
+| Optimized Monthly Cost | Estimated spending after eligible savings |
+| Monthly Savings | Difference between current and optimized estimates |
+| Annualised Savings | Monthly savings projected over 12 months |
+| Workload Count | Number of configured workloads |
+| Pricing Coverage | Workloads with available pricing information |
+| Model Alternatives | Number of eligible lower-cost alternatives |
+
+The dashboard also includes cost visualizations and expandable workload-level comparisons.
+
+Workload information is loaded from browser localStorage using:
+
+```text
+meterline-workloads
+```
+
+This means unfinished workload data is browser-specific and is not automatically synchronized between devices or accounts.
+
+---
+
+## 📄 Reports and Integrations
+
+Meterline supports saving analysis reports and sharing them through unique report links.
+
+### Supabase Integration
+
+Report creation is handled through:
+
+```text
+POST /reports
+```
+
+The route validates report data and stores it in the Supabase `reports` table.
+
+A successful report creation returns a UUID and share URL.
+
+Public report pages are available at:
+
+```text
+/report/[id]
+```
+
+### Resend Integration
+
+Users can optionally provide an email address and lead information when sharing a report.
+
+The lead workflow:
+
+1. Receives the report identifier and submitted details.
+2. Verifies that the report exists.
+3. Stores lead information in Supabase.
+4. Sends the report link using Resend.
+
+The lead endpoint includes an in-memory rate limit of five submissions per IP within ten minutes. This limit is not shared across serverless instances.
+
+### Privacy Consideration
+
+Public report links make the saved report accessible to anyone who has the link. Avoid including confidential workload descriptions, proprietary information, or sensitive business data in reports intended for sharing.
+
+---
+
+## 🧪 Development and Verification
+
+The project has been checked using its available development scripts.
+
+| Check | Command | Purpose |
 |---|---|---|
-| Workload Management | Multi-workload creation, editing, removal, and browser persistence | React, TypeScript, localStorage |
-| AI-Assisted Intake | Natural-language descriptions converted into structured workload data | Groq API, structured JSON output |
-| Input Validation | Server-side validation of extracted workload information | Zod |
-| Pricing Engine | Centralized model pricing lookup and input/output token cost calculations | TypeScript, custom calculation engine |
-| Cost Optimization | Monthly cost comparisons and caching-related savings estimates where pricing data supports them | Custom calculation logic |
-| Model Recommendations | Quality-tier filtering and cost-based selection of cheaper eligible alternatives | Model pricing catalogue and recommendation engine |
-| Results Dashboard | Workload-level analysis, cost comparisons, and potential savings visualization | Next.js, React |
-| Report Management | Saving and retrieving analysis reports | Supabase |
-| Email and Lead Capture | Report-related email delivery and lead information storage | Resend, Supabase |
+| Code Linting | `npm run lint` | Checks code using ESLint |
+| Production Build | `npm run build` | Validates the production build |
+| TypeScript | Included in build | Checks TypeScript compilation |
+| Static Generation | Included in build | Checks eligible statically generated pages |
 
-### Engineering Decisions
+Manual UI verification has also been performed for core workload interactions, including:
 
-- Separated AI-assisted workload extraction from deterministic financial calculations.
-- Used structured validation to make extracted workload data reviewable before analysis.
-- Centralized model pricing and cost calculation logic to support consistent comparisons.
-- Applied quality-tier eligibility rules before evaluating cheaper model alternatives.
-- Avoided applying unverified batch-processing and committed-capacity discounts.
-- Organized frontend pages, reusable components, backend API routes, and calculation utilities into separate modules.
+- Initial workload display.
+- Adding workloads.
+- Removing workloads.
+- Editing workloads independently.
+- Preserving workload data after browser refresh.
 
-### Development and Verification
+The project does not currently include a comprehensive automated test suite for cost calculations, recommendation logic, API routes, and integrations.
 
-The application was developed using Next.js, React, TypeScript, and Tailwind CSS, with external integrations for AI-assisted extraction, database storage, and email delivery.
+---
 
-The following project checks were successfully completed:
+## ⚠️ Limitations and Assumptions
 
-- ESLint validation using `npm run lint`.
-- Production build using `npm run build`.
-- TypeScript compilation and static page generation as part of the production build.
+Meterline is a cost-planning application, and its estimates depend on the information supplied by users and the configured pricing catalogue.
 
-### Project Direction
+Current limitations include:
 
-Meterline is designed to make LLM spending easier to understand by connecting workload information with transparent cost estimates, model alternatives, and shareable analysis reports.
+- Model prices and identifiers require regular verification.
+- Independent model benchmark testing is not implemented.
+- Quality tiers are catalogue classifications rather than verified quality measurements.
+- Task-specific model suitability is not independently evaluated.
+- Preview models are excluded from recommendations.
+- Caching savings depend on the entered repeated-prefix share and available cached-input pricing.
+- Batch and committed-capacity discounts are not calculated.
+- Natural-language extraction can be uncertain and requires user review.
+- Browser localStorage does not provide cross-device account persistence.
+- Lead rate limiting is in-memory and not globally shared across serverless instances.
+- Comprehensive automated testing and production analytics are not yet implemented.
 
-Future development can extend the recommendation engine with independently verified benchmark evidence, more detailed task-specific suitability evaluation, and expanded automated testing.
+---
+
+## 🔮 Future Improvements
+
+Potential directions for future development include:
+
+- Integrating verified and versioned model benchmark data.
+- Introducing independently evaluated task-specific recommendations.
+- Expanding provider and model pricing coverage.
+- Supporting additional provider pricing conditions.
+- Adding server-side workload and account persistence.
+- Improving API monitoring and persistent rate limiting.
+- Expanding automated testing for calculation logic and integrations.
+- Adding additional report export formats.
+- Improving accessibility and mobile experience through further testing.
+
+---
+
+## 🧩 Engineering Decisions
+
+Some important design decisions shaped Meterline's implementation:
+
+**Separation of AI extraction and cost calculation**
+
+AI is used to propose structured workload information, while deterministic TypeScript logic performs cost calculations. This keeps financial estimates separate from generated text.
+
+**Review before calculation**
+
+Extracted information is presented for user review so that uncertain values can be corrected before they affect the result.
+
+**Centralised pricing catalogue**
+
+Model pricing and metadata are maintained in a central catalogue, making pricing lookup and recommendation filtering easier to manage.
+
+**Transparent savings assumptions**
+
+Unverified batch and committed-capacity discounts are not included in calculated savings.
+
+**Modular application structure**
+
+Frontend pages, reusable components, API routes, pricing data, and calculation logic are separated to keep the application maintainable.
+
+---
+
+## 👩‍💻 About the Project
+
+Meterline Optimizer was developed as a practical exploration of AI-assisted application development, LLM pricing, cost estimation, and model comparison.
+
+The project brings together frontend engineering, backend API development, structured data validation, third-party integrations, and financial calculation logic in one application.
+
+Its central idea is simple:
+
+**Understanding AI costs should be easier than managing the costs themselves.**
+
+---
+
+<div align="center">
+
+### ⚡ Meterline Optimizer
+
+**Make smarter decisions about your AI spending.**
+
+[🌐 Live Application](https://meterline-optimizer-5q4q.vercel.app) · [💻 GitHub Repository](https://github.com/anjali1521/meterline-optimizer)
+
+*Built with Next.js, React, TypeScript, and a focus on transparent AI cost insights.*
+
+</div>
