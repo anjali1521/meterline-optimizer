@@ -40,24 +40,18 @@ function getQuality(value?: string | null) {
     quality.includes("frontier") ||
     quality.includes("muststayfrontier") ||
     quality.includes("highest")
-  ) {
-    return "frontier";
-  }
+  ) return "frontier";
 
   if (
     quality.includes("balanced") ||
     quality.includes("goodenough")
-  ) {
-    return "balanced";
-  }
+  ) return "balanced";
 
   if (
     quality.includes("economy") ||
     quality.includes("cheapest") ||
     quality.includes("lowest")
-  ) {
-    return "economy";
-  }
+  ) return "economy";
 
   return "unknown";
 }
@@ -149,7 +143,6 @@ function getShareLabel(value?: number | "") {
   if (value === undefined || value === "") return "Not provided";
 
   const percentage = value <= 1 ? value * 100 : value;
-
   return `${Math.round(percentage)}%`;
 }
 
@@ -268,6 +261,318 @@ function PieChart({
   );
 }
 
+function ModelEvaluation({
+  workload,
+  currentCost,
+  recommendation,
+}: {
+  workload: Workload;
+  currentCost: number | null;
+  recommendation: ModelOption | null;
+}) {
+  const options = getModelOptions(workload);
+
+  const currentProvider = normalize(workload.provider ?? "");
+  const currentModel = normalize(workload.model ?? "");
+
+  const isCurrent = (option: ModelOption) =>
+    normalize(option.pricing.provider) === currentProvider &&
+    normalize(option.pricing.model) === currentModel;
+
+  const recommendedKey = recommendation
+    ? `${normalize(recommendation.pricing.provider)}-${normalize(
+        recommendation.pricing.model
+      )}`
+    : "";
+
+  const isRecommended = (option: ModelOption) =>
+    `${normalize(option.pricing.provider)}-${normalize(
+      option.pricing.model
+    )}` === recommendedKey;
+
+  const chartModels = [...options];
+
+  const currentOption = chartModels.find(isCurrent);
+
+  if (!currentOption && currentCost !== null) {
+    const existingPricing = MODEL_PRICING.find(
+      (item) =>
+        normalize(item.provider) === currentProvider &&
+        normalize(item.model) === currentModel
+    );
+
+    if (existingPricing) {
+      chartModels.push({
+        pricing: existingPricing,
+        cost: currentCost,
+      });
+    }
+  }
+
+  const allUniqueModels = chartModels
+    .filter(
+      (item, index, array) =>
+        array.findIndex(
+          (other) =>
+            normalize(other.pricing.provider) ===
+              normalize(item.pricing.provider) &&
+            normalize(other.pricing.model) ===
+              normalize(item.pricing.model)
+        ) === index
+    )
+    .sort((a, b) => a.cost - b.cost);
+
+  // Current model + five cheapest alternatives.
+  const currentChartModel = allUniqueModels.find(isCurrent);
+
+  const cheapestAlternatives = allUniqueModels
+    .filter((item) => !isCurrent(item))
+    .slice(0, currentChartModel ? 5 : 6);
+
+  const uniqueModels = [
+    ...cheapestAlternatives,
+    ...(currentChartModel ? [currentChartModel] : []),
+  ].sort((a, b) => a.cost - b.cost);
+
+  const maximum = Math.max(
+    ...uniqueModels.map((item) => item.cost),
+    1
+  );
+
+  return (
+    <div className="grid items-start gap-5 lg:grid-cols-[1.15fr_0.85fr]">
+      {/* MODEL COST GRAPH */}
+
+      <div className="min-w-0 rounded-2xl border border-white/10 bg-slate-950/60 p-4 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-indigo-300">
+              Model comparison
+            </p>
+            <h4 className="mt-2 text-lg font-bold text-white">
+              Monthly cost by model
+            </h4>
+            <p className="mt-1 text-xs text-slate-500">
+              Current model and five lowest-cost eligible alternatives.
+            </p>
+          </div>
+
+          <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-400">
+            USD / month
+          </span>
+        </div>
+
+        {uniqueModels.length > 0 ? (
+          <>
+            <div className="mt-6 flex h-56 items-end gap-2 overflow-x-auto border-b border-white/10 px-2 pb-0">
+              {uniqueModels.map((option) => {
+                const current = isCurrent(option);
+                const recommended = isRecommended(option);
+
+                const height = Math.max(
+                  5,
+                  (option.cost / maximum) * 155
+                );
+
+                return (
+                  <div
+                    key={`${option.pricing.provider}-${option.pricing.model}`}
+                    className="flex h-full min-w-[65px] flex-1 flex-col items-center justify-end gap-2"
+                  >
+                    <span className="whitespace-nowrap text-[10px] font-semibold text-slate-300">
+                      {money(option.cost)}
+                    </span>
+
+                    <div
+                      className={`w-full max-w-12 rounded-t-lg transition-all ${
+                        recommended
+                          ? "bg-emerald-400 shadow-[0_0_18px_rgba(52,211,153,0.25)]"
+                          : current
+                            ? "bg-indigo-400"
+                            : "bg-sky-500/70"
+                      }`}
+                      style={{ height: `${height}px` }}
+                      title={`${option.pricing.provider} ${option.pricing.model}: ${money(option.cost)}`}
+                    />
+
+                    <div className="h-10 w-full text-center">
+                      <p className="truncate text-[10px] font-medium text-slate-300">
+                        {option.pricing.model}
+                      </p>
+                      <p className="mt-1 text-[9px] text-slate-500">
+                        {current
+                          ? "Current"
+                          : recommended
+                            ? "Recommended"
+                            : option.pricing.qualityTier}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-4 flex flex-wrap gap-4 text-xs text-slate-400">
+              <span className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-sm bg-indigo-400" />
+                Current model
+              </span>
+              <span className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-sm bg-emerald-400" />
+                Recommended
+              </span>
+              <span className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-sm bg-sky-500/70" />
+                Other alternatives
+              </span>
+            </div>
+          </>
+        ) : (
+          <p className="py-12 text-center text-sm text-slate-400">
+            No model pricing options are available for this workload.
+          </p>
+        )}
+      </div>
+
+      {/* MODEL DETAILS */}
+
+      <div className="space-y-4">
+        <div className="rounded-2xl border border-white/10 bg-slate-950/60 p-4 sm:p-5">
+          <p className="text-xs font-bold uppercase tracking-wider text-indigo-300">
+            Existing model
+          </p>
+
+          <h4 className="mt-2 break-words text-lg font-bold text-white">
+            {workload.model || "Current model"}
+          </h4>
+
+          <p className="mt-1 text-sm text-slate-400">
+            {workload.provider || "Provider not specified"}
+          </p>
+
+          <div className="mt-3 flex flex-wrap gap-2">
+            <span className="rounded-full bg-indigo-400/10 px-3 py-1 text-xs text-indigo-300">
+              {qualityLabel(workload.qualityRequirement)}
+            </span>
+            <span className="rounded-full bg-white/5 px-3 py-1 text-xs text-slate-400">
+              Current selection
+            </span>
+          </div>
+
+          <p className="mt-3 text-sm leading-6 text-slate-400">
+            This is the model currently assigned to your workload.
+            Its estimated monthly cost is{" "}
+            <strong className="text-slate-200">
+              {currentCost === null
+                ? "unavailable"
+                : money(currentCost)}
+            </strong>
+            , based on your request volume and token usage.
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-emerald-400/25 bg-emerald-400/[0.05] p-4 sm:p-5">
+          <p className="text-xs font-bold uppercase tracking-wider text-emerald-300">
+            Recommended alternative
+          </p>
+
+          {recommendation ? (
+            <>
+              <h4 className="mt-2 break-words text-lg font-bold text-white">
+                {recommendation.pricing.model}
+              </h4>
+
+              <p className="mt-1 text-sm text-slate-400">
+                {recommendation.pricing.provider}
+              </p>
+
+              <div className="mt-3 flex flex-wrap gap-2">
+                <span className="rounded-full bg-emerald-400/10 px-3 py-1 text-xs capitalize text-emerald-300">
+                  {recommendation.pricing.qualityTier} tier
+                </span>
+                <span className="rounded-full bg-white/5 px-3 py-1 text-xs text-slate-300">
+                  Lower estimated cost
+                </span>
+              </div>
+
+              <p className="mt-3 text-sm leading-6 text-slate-300">
+                This model has a lower calculated monthly cost than
+                your current model and passes the quality-tier
+                eligibility filter configured for this workload.
+                It is the lowest-cost cheaper alternative found in
+                the available pricing catalogue.
+              </p>
+            </>
+          ) : (
+            <p className="mt-3 text-sm leading-6 text-slate-400">
+              No cheaper eligible alternative was found in the
+              current pricing catalogue. Your existing model
+              remains the available choice.
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* RECOMMENDATION REASONING */}
+
+      <div className="rounded-2xl border border-indigo-400/20 bg-indigo-400/[0.05] p-4 sm:p-5 lg:col-span-2">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-indigo-300">
+              Recommendation reasoning
+            </p>
+            <h4 className="mt-2 text-lg font-bold text-white">
+              Why is this the best fit for this workload?
+            </h4>
+          </div>
+
+          {recommendation && (
+            <span className="rounded-full bg-emerald-400/10 px-3 py-1.5 text-xs font-semibold text-emerald-300">
+              Cost-efficient alternative
+            </span>
+          )}
+        </div>
+
+        <div className="mt-5 grid gap-5 md:grid-cols-3">
+          <div>
+            <p className="text-sm font-semibold text-white">
+              01. Quality suitability
+            </p>
+            <p className="mt-2 text-sm leading-6 text-slate-400">
+              {recommendation
+                ? `The recommended model belongs to the ${recommendation.pricing.qualityTier} quality tier. It passes the quality-tier eligibility filter configured for this workload. This is a catalogue classification, not an independent benchmark score.`
+                : `This workload requires ${qualityLabel(workload.qualityRequirement).toLowerCase()}. No cheaper alternative passing the configured eligibility filter was identified.`}
+            </p>
+          </div>
+
+          <div>
+            <p className="text-sm font-semibold text-white">
+              02. Pricing advantage
+            </p>
+            <p className="mt-2 text-sm leading-6 text-slate-400">
+              {recommendation && currentCost !== null
+                ? `Estimated monthly cost falls from ${money(currentCost)} to ${money(recommendation.cost)}. That is a calculated difference of ${money(Math.max(0, currentCost - recommendation.cost))} at your supplied usage level.`
+                : "No lower-cost alternative was identified. The current model remains the cost reference for this workload."}
+            </p>
+          </div>
+
+          <div>
+            <p className="text-sm font-semibold text-white">
+              03. Workload suitability
+            </p>
+            <p className="mt-2 text-sm leading-6 text-slate-400">
+              The comparison uses your monthly request count,
+              average input tokens, and average output tokens.
+              Validate response quality, latency, and reliability
+              with representative workload examples before switching.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Detail({
   label,
   value,
@@ -290,25 +595,25 @@ export default function ResultPage() {
   const [expanded, setExpanded] = useState<number | null>(null);
 
   useEffect(() => {
-  const timeoutId = window.setTimeout(() => {
-    try {
-      const saved = localStorage.getItem("meterline-workloads");
+    const timeoutId = window.setTimeout(() => {
+      try {
+        const saved = localStorage.getItem("meterline-workloads");
 
-      if (!saved) return;
+        if (!saved) return;
 
-      const parsed = JSON.parse(saved);
-      const list = Array.isArray(parsed)
-        ? parsed
-        : parsed.workloads ?? [];
+        const parsed = JSON.parse(saved);
+        const list = Array.isArray(parsed)
+          ? parsed
+          : parsed.workloads ?? [];
 
-      setWorkloads(list);
-    } catch (error) {
-      console.error("Could not load workloads:", error);
-    }
-  }, 0);
+        setWorkloads(list);
+      } catch (error) {
+        console.error("Could not load workloads:", error);
+      }
+    }, 0);
 
-  return () => window.clearTimeout(timeoutId);
-}, []);
+    return () => window.clearTimeout(timeoutId);
+  }, []);
 
   const results = useMemo(() => {
     return workloads.map((workload) => {
@@ -400,7 +705,6 @@ export default function ResultPage() {
     );
   }
 
-  // Data sent to the existing Zod-validated reports API.
   const reportData = {
     workloads: results.map((item) => ({
       ...item.workload,
@@ -433,7 +737,7 @@ export default function ResultPage() {
               </p>
 
               <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-                Your AI cost report
+                Your AI Cost Report
               </h1>
 
               <p className="mt-2 text-sm text-slate-400">
@@ -449,6 +753,8 @@ export default function ResultPage() {
             </a>
           </div>
         </header>
+
+        {/* TOP SUMMARY CARDS */}
 
         <section className="mt-8 grid gap-4 md:grid-cols-3">
           <div className="rounded-2xl border border-white/10 bg-slate-900/70 p-6">
@@ -487,6 +793,8 @@ export default function ResultPage() {
             </p>
           </div>
         </section>
+
+        {/* COST OVERVIEW */}
 
         <section className="mt-10 rounded-3xl border border-white/10 bg-slate-900/60 p-5 sm:p-8">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
@@ -589,6 +897,8 @@ export default function ResultPage() {
             </div>
           </div>
         </section>
+
+        {/* WORKLOAD RECOMMENDATIONS */}
 
         <section className="mt-12">
           <div className="mb-6">
@@ -744,101 +1054,29 @@ export default function ResultPage() {
                     </div>
                   </div>
 
+                  {/* EXPANDED ANALYSIS */}
+
                   {isExpanded && (
-                    <div className="border-t border-indigo-300/20 bg-[#172338] p-5 sm:p-7">
-                      <div className="grid gap-8 lg:grid-cols-2">
-                        <div>
-                          <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-300">
-                            Cost comparison
-                          </p>
-                          <h4 className="mt-2 text-lg font-bold">
-                            Current vs recommended
-                          </h4>
-                          <p className="mt-1 text-sm text-slate-400">
-                            Estimated monthly cost for the same request volume.
-                          </p>
+                    <div className="border-t border-indigo-300/20 bg-[#172338] p-4 sm:p-6">
+                      <ModelEvaluation
+                        workload={item.workload}
+                        currentCost={currentCost}
+                        recommendation={recommendation}
+                      />
 
-                          <div className="mt-6 space-y-5">
-                            <div>
-                              <div className="mb-2 flex justify-between gap-3 text-sm">
-                                <span className="text-slate-300">
-                                  {item.workload.model}
-                                </span>
-                                <span className="font-semibold tabular-nums">
-                                  {currentCost === null
-                                    ? "Unavailable"
-                                    : money(currentCost)}
-                                </span>
-                              </div>
-                              <div className="h-4 overflow-hidden rounded-full bg-slate-800">
-                                <div
-                                  className="h-full rounded-full bg-slate-500"
-                                  style={{
-                                    width: `${getPercent(
-                                      currentCost ?? 0,
-                                      Math.max(
-                                        currentCost ?? 0,
-                                        recommendation?.cost ?? 0,
-                                        1
-                                      )
-                                    )}%`,
-                                  }}
-                                />
-                              </div>
-                            </div>
+                      {/* WORKLOAD PROFILE */}
 
-                            {recommendation && (
-                              <div>
-                                <div className="mb-2 flex justify-between gap-3 text-sm">
-                                  <span className="text-emerald-300">
-                                    {recommendation.pricing.model}
-                                  </span>
-                                  <span className="font-semibold tabular-nums text-emerald-300">
-                                    {money(recommendation.cost)}
-                                  </span>
-                                </div>
-                                <div className="h-4 overflow-hidden rounded-full bg-slate-800">
-                                  <div
-                                    className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-300"
-                                    style={{
-                                      width: `${getPercent(
-                                        recommendation.cost,
-                                        Math.max(
-                                          currentCost ?? 0,
-                                          recommendation.cost,
-                                          1
-                                        )
-                                      )}%`,
-                                    }}
-                                  />
-                                </div>
-                              </div>
-                            )}
-                          </div>
+                      <div className="mt-6 rounded-2xl border border-white/10 bg-slate-950/40 p-5">
+                        <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-300">
+                          Workload profile
+                        </p>
 
-                          {recommendation && (
-                            <div className="mt-6 rounded-xl border border-emerald-400/20 bg-emerald-400/5 p-4">
-                              <p className="text-sm font-semibold text-emerald-300">
-                                {money(item.savings)} estimated monthly difference
-                              </p>
-                              <p className="mt-1 text-xs leading-5 text-slate-400">
-                                This comparison uses published input and output
-                                token rates for both models. It does not assume
-                                unverified batch or committed-capacity discounts.
-                              </p>
-                            </div>
-                          )}
-                        </div>
+                        <h4 className="mt-2 text-lg font-bold">
+                          Usage and requirements
+                        </h4>
 
-                        <div>
-                          <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-300">
-                            Workload profile
-                          </p>
-                          <h4 className="mt-2 text-lg font-bold">
-                            Usage and requirements
-                          </h4>
-
-                          <div className="mt-5 divide-y divide-white/10">
+                        <div className="mt-4 grid gap-x-8 divide-y divide-white/10 sm:grid-cols-2 sm:divide-y-0">
+                          <div className="divide-y divide-white/10">
                             <Detail
                               label="Monthly requests"
                               value={number(item.workload.monthlyRequests).toLocaleString()}
@@ -851,6 +1089,9 @@ export default function ResultPage() {
                               label="Average output tokens"
                               value={number(item.workload.outputTokens).toLocaleString()}
                             />
+                          </div>
+
+                          <div className="divide-y divide-white/10">
                             <Detail
                               label="Repeated input prefix"
                               value={getShareLabel(item.workload.repeatedPrefixShare)}
@@ -867,98 +1108,9 @@ export default function ResultPage() {
                         </div>
                       </div>
 
-                      <div className="mt-10 border-t border-white/10 pt-8">
-                        <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-300">
-                          Available model options
-                        </p>
-                        <h4 className="mt-2 text-xl font-bold">
-                          Compare alternatives
-                        </h4>
-                        <p className="mt-1 text-sm text-slate-400">
-                          Models are ranked by estimated cost for this workload.
-                          Preview models are excluded.
-                        </p>
+                      {/* FINAL CHECKS */}
 
-                        <div className="mt-5 overflow-hidden rounded-2xl border border-white/10">
-                          <div className="hidden grid-cols-[1.5fr_1fr_1fr_1fr] gap-4 bg-white/5 px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 sm:grid">
-                            <span>Model</span>
-                            <span>Provider</span>
-                            <span>Quality tier</span>
-                            <span className="text-right">Monthly cost</span>
-                          </div>
-
-                          <div className="divide-y divide-white/10">
-                            {getModelOptions(item.workload)
-                              .slice(0, 6)
-                              .map((option) => {
-                                const isCurrent =
-                                  normalize(option.pricing.provider) ===
-                                    normalize(item.workload.provider ?? "") &&
-                                  normalize(option.pricing.model) ===
-                                    normalize(item.workload.model ?? "");
-
-                                const isRecommended =
-                                  recommendation?.pricing.model ===
-                                    option.pricing.model &&
-                                  recommendation?.pricing.provider ===
-                                    option.pricing.provider;
-
-                                return (
-                                  <div
-                                    key={`${option.pricing.provider}-${option.pricing.model}`}
-                                    className={`grid gap-2 px-5 py-4 sm:grid-cols-[1.5fr_1fr_1fr_1fr] sm:items-center sm:gap-4 ${
-                                      isRecommended
-                                        ? "bg-emerald-400/[0.07]"
-                                        : isCurrent
-                                          ? "bg-slate-700/20"
-                                          : ""
-                                    }`}
-                                  >
-                                    <div>
-                                      <div className="flex flex-wrap items-center gap-2">
-                                        <span className="text-sm font-semibold text-white">
-                                          {option.pricing.model}
-                                        </span>
-
-                                        {isRecommended && (
-                                          <span className="rounded-full bg-emerald-400/15 px-2 py-1 text-[10px] font-bold text-emerald-300">
-                                            RECOMMENDED
-                                          </span>
-                                        )}
-
-                                        {isCurrent && (
-                                          <span className="rounded-full bg-slate-500/20 px-2 py-1 text-[10px] font-bold text-slate-300">
-                                            CURRENT
-                                          </span>
-                                        )}
-                                      </div>
-                                    </div>
-
-                                    <span className="text-xs text-slate-400">
-                                      {option.pricing.provider}
-                                    </span>
-
-                                    <span className="text-xs capitalize text-slate-400">
-                                      {option.pricing.qualityTier}
-                                    </span>
-
-                                    <span
-                                      className={`text-sm font-semibold tabular-nums sm:text-right ${
-                                        isRecommended
-                                          ? "text-emerald-300"
-                                          : "text-slate-200"
-                                      }`}
-                                    >
-                                      {money(option.cost)}
-                                    </span>
-                                  </div>
-                                );
-                              })}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="mt-8 grid gap-4 md:grid-cols-2">
+                      <div className="mt-6 grid gap-4 md:grid-cols-2">
                         <div className="rounded-2xl border border-indigo-400/20 bg-indigo-400/5 p-5">
                           <p className="text-sm font-bold text-indigo-200">
                             Why this model?
@@ -999,8 +1151,6 @@ export default function ResultPage() {
             migration.
           </p>
         </footer>
-
-        {/* Public report URL */}
         <SaveReportButton reportData={reportData} />
       </div>
     </main>

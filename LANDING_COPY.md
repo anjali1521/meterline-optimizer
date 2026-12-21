@@ -2,11 +2,11 @@
 
 ## Hero Section
 
-### Stop Overpaying for AI.
+### Understand Your AI Workload Costs
 
 Understand your LLM spending, compare model alternatives, and discover opportunities to reduce API costs.
 
-Meterline helps developers turn workload information into clear cost estimates and actionable model recommendations.
+Meterline Optimizer turns entered workload information into cost estimates and model comparisons.
 
 **Primary CTA:** Analyze My AI Costs
 
@@ -14,7 +14,7 @@ Meterline helps developers turn workload information into clear cost estimates a
 
 ## Problem Section
 
-### AI costs shouldn't be a guessing game.
+### AI costs can be difficult to compare
 
 As AI applications grow, managing LLM expenses becomes more complicated.
 
@@ -23,7 +23,7 @@ As AI applications grow, managing LLM expenses becomes more complicated.
 - Difficulty comparing model alternatives.
 - Limited visibility into workload-level spending.
 
-Meterline brings these details together in one place.
+Meterline Optimizer brings these details into one cost-analysis workflow.
 
 ## How It Works
 

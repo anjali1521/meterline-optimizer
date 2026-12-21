@@ -2,20 +2,76 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
-const schema = z.object({
-  workloads: z.array(z.object({
+const workloadSchema = z.object({
     provider: z.string().nullable(),
     model: z.string().nullable(),
-    monthlyRequests: z.number().nullable(),
-    inputTokens: z.number().nullable(),
-    outputTokens: z.number().nullable(),
+    monthlyRequests: z.number().finite().positive().nullable(),
+    inputTokens: z.number().finite().nonnegative().nullable(),
+    outputTokens: z.number().finite().nonnegative().nullable(),
     taskType: z.string().nullable(),
     qualityRequirement: z.string().nullable(),
-    repeatedPrefixShare: z.number().nullable(),
-    batchEligibleShare: z.number().nullable(),
+    repeatedPrefixShare: z.number().finite().min(0).max(100).nullable(),
+    batchEligibleShare: z.number().finite().min(0).max(100).nullable(),
     inferredFields: z.array(z.string()),
-  })).min(1),
+}).passthrough();
+
+const schema = z.object({
+  workloads: z.array(workloadSchema).min(1).max(20),
 });
+
+const allowedTaskTypes = new Set([
+  "Chat",
+  "Classification / Extraction",
+  "Summarisation",
+  "Code Generation",
+  "RAG / Q&A",
+  "Agentic / Multi-step",
+]);
+
+const allowedQualityRequirements = new Set([
+  "frontier",
+  "good-enough",
+  "cheapest",
+]);
+
+function validateExtractedWorkloads(
+  workloads: z.infer<typeof schema>["workloads"]
+) {
+  return workloads.map((workload) => ({
+    ...workload,
+    provider:
+      typeof workload.provider === "string" &&
+      workload.provider.trim()
+        ? workload.provider
+        : null,
+    model:
+      typeof workload.model === "string" && workload.model.trim()
+        ? workload.model
+        : null,
+    taskType:
+      workload.taskType && allowedTaskTypes.has(workload.taskType)
+        ? workload.taskType
+        : null,
+    qualityRequirement:
+      workload.qualityRequirement &&
+      allowedQualityRequirements.has(workload.qualityRequirement)
+        ? workload.qualityRequirement
+        : null,
+  }));
+}
+
+function parseJsonContent(content: unknown): unknown {
+  if (typeof content !== "string") return null;
+  const trimmed = content.trim();
+  const withoutFence = trimmed
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/, "");
+  try {
+    return JSON.parse(withoutFence);
+  } catch {
+    return null;
+  }
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -30,6 +86,7 @@ export async function POST(req: NextRequest) {
 
     const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
+      signal: AbortSignal.timeout(20_000),
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
@@ -121,13 +178,15 @@ Return no explanations outside the JSON.
 
     const result = await response.json();
     const content = result.choices?.[0]?.message?.content;
-    const parsed = schema.safeParse(JSON.parse(content));
+    const parsed = schema.safeParse(parseJsonContent(content));
 
     if (!parsed.success) {
       return NextResponse.json({ error: "AI returned invalid workload data. Please use manual entry." }, { status: 422 });
     }
 
-    return NextResponse.json(parsed.data);
+    return NextResponse.json({
+      workloads: validateExtractedWorkloads(parsed.data.workloads),
+    });
   } catch {
     return NextResponse.json({ error: "Could not analyse your description. Please try manual entry." }, { status: 500 });
   }

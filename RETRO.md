@@ -56,6 +56,6 @@ One important lesson was that an AI-powered application should not blindly trust
 
 ## 6. Current Status
 
-Meterline has a deployed application with workload intake, cost analysis, recommendations, report storage, and lead capture workflows.
+The repository contains workload intake, cost analysis, recommendations, report storage and lead capture workflows.
 
 Some capabilities remain experimental or require further verification. Customer validation, comprehensive automated testing, and independent pricing verification are still important next steps.

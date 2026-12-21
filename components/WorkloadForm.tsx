@@ -706,9 +706,10 @@ export default function WorkloadForm() {
             type="button"
             onClick={extractWithAI}
             disabled={extracting || !description.trim()}
+            aria-busy={extracting}
             className="rounded-lg bg-cyan-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {extracting ? "Analysing..." : "✦ Analyse with AI"}
+            {extracting ? "Analysing description..." : "✦ Analyse with AI"}
           </button>
         </div>
 

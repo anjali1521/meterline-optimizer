@@ -1,7 +1,9 @@
 
-# Meterline — Benchmark Intelligence
+# Meterline Optimizer — Benchmark Intelligence Status
 
 ## 1. Purpose
+
+This document describes a possible benchmark integration. It is not a description of a currently implemented benchmark feature.
 
 Meterline helps developers and businesses reduce LLM costs without
 unnecessarily sacrificing model quality.

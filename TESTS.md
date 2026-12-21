@@ -1,4 +1,4 @@
-# Meterline – Testing Log
+# Meterline Optimizer — Testing Status
 
 ## 1. Workload Input and Persistence
 -------------------------------------------------------------------------------------------------------
@@ -10,8 +10,26 @@
 | TC-04   | Independent workload editing       |Editing one workload does not affect another.| Passed |
 | TC-05   |         Browser refresh            | Previously entered workloads are restored.  | Passed |
 -------------------------------------------------------------------------------------------------------
-## 2. Notes
+## 2. Cost and API tests
 
-- Testing is currently performed in the local development environment.
-- Workload data is persisted using browser localStorage.
-- Further test cases will be added as new features are implemented.
+No automated Vitest or Jest test suite is configured in `package.json`, and no test files are currently identified in the project. The `vitest` entry in an earlier README draft was not a real dependency and has been removed.
+
+The repository has not yet provided evidence of automated tests for:
+
+- cost formulas;
+- cache calculations;
+- recommendation filtering;
+- extraction validation;
+- report APIs;
+- email and lead handling.
+
+## 3. Validation run
+
+The project should be checked with the package scripts after documentation changes:
+
+```bash
+npm run lint
+npm run build
+```
+
+These commands validate the application source, but passing them does not independently verify model-quality or provider-billing accuracy.

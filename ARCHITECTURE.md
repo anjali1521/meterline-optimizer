@@ -1,8 +1,8 @@
-# Meterline — System Architecture
+# Meterline Optimizer — Architecture
 
 ## 1. Overview
 
-Meterline is a web-based LLM cost optimization platform designed to help developers and businesses understand their AI workload expenditure and identify potentially lower-cost model alternatives.
+Meterline Optimizer is a web application that estimates AI workload costs and identifies lower-cost catalogue alternatives.
 
 The application combines a React-based frontend, Next.js API routes, a deterministic TypeScript cost calculation engine, Groq-powered workload extraction, and Supabase PostgreSQL for report persistence.
 
@@ -174,7 +174,49 @@ AI is useful for interpreting natural-language descriptions, but financial calcu
 
 Supabase provides PostgreSQL storage for reports and leads without requiring a separately managed database server.
 
-## 11. Current Limitations and Future Work
+## 11. Report export and sharing
+
+The result page posts report data to `app/reports/route.ts`. The route validates workload and total values, inserts `public_data` into a Supabase `reports` table and returns a UUID and `/report/[id]` URL.
+
+`app/report/[id]/page.tsx` retrieves the snapshot through `app/api/reports/[id]/route.ts` and renders it to a public page. `components/SaveReportButton.tsx` can collect an email and optional lead fields, then calls `app/api/leads/route.ts`, which stores lead details and sends a report-link email with Resend.
+
+The application currently provides a saved and emailed share link. It does not generate PDF or CSV downloads.
+
+## 12. User guide
+
+1. Open the application and select **Analyze My LLM Costs**.
+2. On `/workload`, enter workload details manually or paste a description.
+3. If using extraction, wait for the proposed fields and review all values marked as inferred.
+4. Correct the provider, model, monthly requests, token counts, task type, quality preference and share percentages.
+5. Submit the workloads. The form validates required values before opening `/result`.
+6. Review current monthly spend, estimated recommended spend and monthly/annual savings.
+7. Inspect each workload and compare current and recommended costs.
+8. Save the analysis and, if desired, enter an email to receive a shareable report link.
+
+## 13. Simple architecture diagram
+
+```mermaid
+flowchart LR
+    U[User] --> W[Workload page]
+    W -->|Manual input| F[WorkloadForm]
+    W -->|Plain-language description| I[/API intake/]
+    I --> G[Groq API]
+    G --> I
+    I --> F
+    F -->|Validated local workload| L[(Browser localStorage)]
+    L --> R[Result dashboard]
+    R --> C[Cost calculator]
+    P[Pricing catalogue] --> C
+    C --> R
+    R -->|Save report| S[/Reports API/]
+    S --> DB[(Supabase)]
+    R -->|Email request| E[/Leads API/]
+    E --> DB
+    E --> M[Resend]
+    DB --> RP[Public report page]
+```
+
+## 14. Current limitations and future work
 
 Potential improvements include:
 

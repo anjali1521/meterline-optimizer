@@ -104,7 +104,7 @@ The actual break-even customer count cannot yet be calculated because verified o
 
 ## 7. Current Status and Next Steps
 
-Meterline currently has working integrations with Groq, Supabase, Resend, and Vercel.
+The repository includes integrations with Groq, Supabase and Resend, and may be hosted through Vercel.
 
 However, there is not yet sufficient measured customer or financial data to claim profitability, customer lifetime value, or a validated acquisition cost.
 

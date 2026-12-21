@@ -1,4 +1,4 @@
-# Meterline — LLM Prompts and Output Schemas
+# Meterline Optimizer — Workload Extraction Prompt and Schema
 
 ## 1. Workload Intake Prompt
 

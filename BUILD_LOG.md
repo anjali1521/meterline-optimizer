@@ -1,5 +1,7 @@
 
-# Meterline - Build Log
+# Meterline Optimizer — Implementation Log
+
+This log records repository implementation work. It does not claim benchmark testing or customer validation.
 
 ## Day 1 - Project Setup and Workload Input
 
