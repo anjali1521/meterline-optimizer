@@ -288,19 +288,45 @@ Users may enter an email and optional lead information. `POST /api/leads` verifi
 - Increase automated test coverage for calculations, APIs and the UI.
 - Add report export formats if requested.
 - Improve accessibility and mobile behaviour through testing.
+## Project Implementation Overview
 
-## Assignment alignment
+Meterline Optimizer brings AI workload intake, deterministic cost estimation, model comparisons, and shareable reporting together in one application.
 
-No separate assignment brief or submission instruction file was found in this repository. The mapping below is therefore based on the requested application work described in the repository and the implementation currently present. It should be confirmed against the evaluator's original brief.
+### Core Implementation
 
-| Requirement area | Implementation | Demonstration | Status |
-|---|---|---|---|
-| AI workload input | Manual and plain-language input | [app/workload/page.tsx](app/workload/page.tsx), [components/WorkloadForm.tsx](components/WorkloadForm.tsx) | Completed |
-| Workload extraction | Groq extraction plus Zod validation | [app/api/intake/route.ts](app/api/intake/route.ts) | Completed with user review |
-| Cost estimation | Separate input/output pricing and caching assumptions | [lib/calculateCosts.ts](lib/calculateCosts.ts), [lib/pricing.ts](lib/pricing.ts) | Completed |
-| Model recommendations | Tier filters and task-suitability heuristic | [lib/calculateCosts.ts](lib/calculateCosts.ts) | Completed as heuristic |
-| Result dashboard | Totals, chart, workload comparisons | [app/result/page.tsx](app/result/page.tsx) | Completed |
-| Saved/shareable report | Supabase storage and public report route | [app/reports/route.ts](app/reports/route.ts), [app/report/[id]/page.tsx](app/report/[id]/page.tsx) | Completed |
-| Report email | Resend email plus lead storage | [app/api/leads/route.ts](app/api/leads/route.ts), [components/SaveReportButton.tsx](components/SaveReportButton.tsx) | Completed |
-| Verified capability benchmarks | No benchmark test or live benchmark integration | [BENCHMARKS.md](BENCHMARKS.md) | Not implemented |
-| Assignment brief mapping | Repository brief unavailable | This section | Needs confirmation |
+| Area | What I Built | Technology / Implementation |
+|---|---|---|
+| Workload Management | Multi-workload creation, editing, removal, and browser persistence | React, TypeScript, localStorage |
+| AI-Assisted Intake | Natural-language descriptions converted into structured workload data | Groq API, structured JSON output |
+| Input Validation | Server-side validation of extracted workload information | Zod |
+| Pricing Engine | Centralized model pricing lookup and input/output token cost calculations | TypeScript, custom calculation engine |
+| Cost Optimization | Monthly cost comparisons and caching-related savings estimates where pricing data supports them | Custom calculation logic |
+| Model Recommendations | Quality-tier filtering and cost-based selection of cheaper eligible alternatives | Model pricing catalogue and recommendation engine |
+| Results Dashboard | Workload-level analysis, cost comparisons, and potential savings visualization | Next.js, React |
+| Report Management | Saving and retrieving analysis reports | Supabase |
+| Email and Lead Capture | Report-related email delivery and lead information storage | Resend, Supabase |
+
+### Engineering Decisions
+
+- Separated AI-assisted workload extraction from deterministic financial calculations.
+- Used structured validation to make extracted workload data reviewable before analysis.
+- Centralized model pricing and cost calculation logic to support consistent comparisons.
+- Applied quality-tier eligibility rules before evaluating cheaper model alternatives.
+- Avoided applying unverified batch-processing and committed-capacity discounts.
+- Organized frontend pages, reusable components, backend API routes, and calculation utilities into separate modules.
+
+### Development and Verification
+
+The application was developed using Next.js, React, TypeScript, and Tailwind CSS, with external integrations for AI-assisted extraction, database storage, and email delivery.
+
+The following project checks were successfully completed:
+
+- ESLint validation using `npm run lint`.
+- Production build using `npm run build`.
+- TypeScript compilation and static page generation as part of the production build.
+
+### Project Direction
+
+Meterline is designed to make LLM spending easier to understand by connecting workload information with transparent cost estimates, model alternatives, and shareable analysis reports.
+
+Future development can extend the recommendation engine with independently verified benchmark evidence, more detailed task-specific suitability evaluation, and expanded automated testing.
