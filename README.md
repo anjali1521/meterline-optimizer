@@ -36,7 +36,7 @@ Configure AI workloads manually or describe your application in natural language
 
 View estimated spending, potential savings, and workload-level cost insights.
 
-![Cost Analysis Dashboard](screenshots/cost-top.png)
+![Cost Analysis Dashboard](screenshots/Cost-top.png)
 
 ### 04. Model Comparison
 
