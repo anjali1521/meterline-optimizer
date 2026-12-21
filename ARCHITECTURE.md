@@ -1,231 +1,242 @@
-# Meterline Optimizer — Architecture
+# Meterline Optimizer — System Architecture
 
-## 1. Overview
+## 1. Project Overview
 
-Meterline Optimizer is a web application that estimates AI workload costs and identifies lower-cost catalogue alternatives.
+Meterline Optimizer is an AI workload cost analysis and optimization platform designed to help teams understand their AI model expenditure and identify more cost-efficient model alternatives.
 
-The application combines a React-based frontend, Next.js API routes, a deterministic TypeScript cost calculation engine, Groq-powered workload extraction, and Supabase PostgreSQL for report persistence.
+The platform combines workload input management, AI-assisted workload extraction, token-based cost estimation, model pricing comparison, quality-aware recommendations, and shareable optimization reports.
 
-The architecture separates user interaction, AI-assisted data extraction, cost calculations, and report storage to keep financial calculations independent of AI-generated responses.
+Its architecture follows a modular structure built around Next.js, React, TypeScript, and dedicated API routes.
 
 ## 2. Technology Stack
 
-| Technology | Responsibility |
-|---|---|
-| Next.js 16 | Full-stack application framework and API routes |
-| React 19 | Interactive user interface |
-| TypeScript | Application logic and type safety |
-| Tailwind CSS | Responsive interface styling |
-| Groq API | Natural-language workload extraction |
-| Zod | Request and AI response validation |
-| Supabase PostgreSQL | Persistent report storage |
-| Resend | Transactional report-link emails |
-| Vercel | Application deployment |
+| Layer | Technology | Purpose |
+|---|---|---|
+| Frontend | Next.js 16 | Application framework and routing |
+| UI | React 19 | Interactive user interface |
+| Styling | Tailwind CSS 4 | Responsive interface styling |
+| Language | TypeScript | Type-safe application development |
+| AI Integration | Groq API | Natural-language workload extraction |
+| Validation | Zod | Structured input and output validation |
+| Database | Supabase | Persistent report storage |
+| Email | Resend | Email-related functionality |
+| Automation | GitHub Actions | Continuous integration |
+| Code Quality | ESLint | Source-code linting |
 
 ## 3. High-Level Architecture
 
-The application follows this workflow:
+Meterline follows a frontend–API–business logic architecture.
 
-1. Users configure one or more LLM workloads through the frontend.
-2. They can enter workload details manually or describe their application in natural language.
-3. The AI intake endpoint sends the description to Groq and validates the structured response.
-4. Users review, correct, and confirm extracted information.
-5. The cost engine calculates estimated expenditure and evaluates eligible model alternatives.
-6. Users review cost comparisons and optimization opportunities.
-7. Reports can be saved to Supabase and accessed through public report URLs.
-8. Users can submit their email to receive a report link through the transactional email service.
+### Application Flow
+
+1. Users enter AI workload information manually or provide a natural-language description.
+2. The frontend manages workload data and sends AI extraction requests when required.
+3. The intake API processes the description using the Groq integration and validates the structured response.
+4. The cost calculation engine uses the model pricing catalogue to estimate current expenditure.
+5. The recommendation engine evaluates eligible alternatives against the workload's quality requirements.
+6. The results interface presents cost comparisons, optimization opportunities, and model recommendations.
+7. Users can save reports and access their saved analysis through a public report page.
 
 ## 4. Frontend Architecture
 
-The frontend uses Next.js App Router and React components.
+The frontend is organized using Next.js App Router pages and reusable React components.
 
-Important pages include:
+### Application Pages
 
-- `app/page.tsx` — Main landing page.
-- `app/workload/page.tsx` — Workload configuration page.
-- `app/result/page.tsx` — Cost analysis and recommendation results.
-- `app/report/[id]/page.tsx` — Public report viewer.
+| File | Responsibility |
+|---|---|
+| `app/page.tsx` | Main landing page |
+| `app/workload/page.tsx` | Workload entry and management |
+| `app/result/page.tsx` | Cost analysis and model recommendations |
+| `app/reports/route.ts` | Reports collection API endpoint |
+| `app/report/[id]/page.tsx` | Public report presentation |
+| `app/layout.tsx` | Shared application layout |
+| `app/globals.css` | Global styling |
 
-The workload form is implemented in `components/WorkloadForm.tsx`.
+### Reusable Components
 
-Its responsibilities include:
+| Component | Responsibility |
+|---|---|
+| `Navbar.tsx` | Shared navigation |
+| `WorkloadForm.tsx` | Workload creation, editing, removal, manual entry and AI-assisted input |
+| `SaveReportButton.tsx` | Report-saving interaction |
 
-- Managing multiple workload configurations.
-- Supporting manual and AI-assisted input.
-- Saving unfinished workload data in browser localStorage.
-- Displaying missing and inferred fields.
-- Requiring users to review AI suggestions.
-- Validating workload values before proceeding.
+### Workload Management
+
+The workload interface supports multiple independent workload entries.
+
+Users can:
+- Add and remove workloads.
+- Enter workload information manually.
+- Provide descriptions for AI-assisted extraction.
+- Review and edit extracted information.
+- Maintain workload data across browser refreshes using localStorage.
 
 ## 5. Backend and API Architecture
 
-Next.js Route Handlers provide backend functionality.
+The backend uses Next.js Route Handlers to process application requests.
 
-### AI Workload Intake — `/api/intake`
+| API Route | Responsibility |
+|---|---|
+| `app/api/intake/route.ts` | AI-assisted workload extraction and validation |
+| `app/api/help/route.ts` | Help-related request handling |
+| `app/api/leads/route.ts` | Lead-related request handling |
+| `app/api/reports/[id]/route.ts` | Individual report retrieval |
+| `app/reports/route.ts` | Report collection handling |
 
-- Accepts a natural-language workload description.
-- Enforces a maximum description length of 5,000 characters.
-- Calls the Groq chat completions API.
-- Requests structured JSON output.
-- Validates extracted workloads using Zod.
-- Returns structured workload data or an error response.
+### AI Workload Extraction
 
-The AI assists with extracting workload information. Users remain responsible for reviewing and confirming the values.
+The intake API integrates with Groq using the `openai/gpt-oss-20b` model.
 
-### AI Help — `/api/help`
+Its processing flow includes:
 
-Provides additional AI-assisted explanations for workload configuration and related concepts.
+1. Receiving a natural-language workload description.
+2. Sending the description for structured workload extraction.
+3. Parsing the model response, including fenced JSON responses.
+4. Validating extracted data using Zod.
+5. Returning structured workload information to the frontend.
 
-### Report Creation — `/api/reports`
-
-- Validates submitted report data.
-- Stores report snapshots in Supabase.
-- Returns a report identifier and shareable URL.
-
-### Public Report Retrieval — `/api/reports/[id]`
-
-Retrieves a saved report using its identifier.
-
-### Lead Capture — `/api/leads`
-
-Handles report-related lead submissions, stores lead information, and sends transactional report-link emails using Resend.
+The implementation includes request validation, workload limits, and a request timeout to make the extraction workflow more predictable.
 
 ## 6. Cost Calculation Engine
 
-The cost calculation logic is maintained separately in:
+The main calculation logic is maintained in:
 
-- `lib/pricing.ts`
 - `lib/calculateCosts.ts`
+- `lib/pricing.ts`
 
-The pricing catalogue provides model and provider pricing information used by the application.
+The pricing catalogue contains provider and model pricing information used by the calculation engine.
 
-The calculation engine estimates monthly input-token and output-token expenditure using workload volume and model pricing.
+### Cost Estimation
 
-It also evaluates eligible model alternatives according to configured quality requirements.
+The engine calculates input and output expenditure using token volumes, request frequency, and per-million-token pricing.
 
-The engine uses deterministic application logic rather than asking an LLM to generate financial estimates.
+It provides:
+- Current estimated monthly spend.
+- Input and output cost breakdown.
+- Optimized estimated expenditure.
+- Potential savings.
 
-Caching-related savings are estimated using available pricing assumptions. Batch and committed-capacity savings are not treated as verified discounts unless the corresponding pricing and eligibility rules are implemented.
+### Optimization Logic
 
-All displayed savings should be interpreted as estimates, not guaranteed reductions in actual provider bills.
+The calculation engine includes estimated prompt-caching savings when cached-input pricing is available.
 
-## 7. Data Storage
+It also maintains batch and capacity savings fields. These are currently kept at zero rather than applying unverified provider discounts.
 
-Meterline uses two different storage approaches.
+### Model Recommendations
 
-**Browser storage**
+The recommendation engine considers:
+- Current provider and model.
+- Workload token volumes.
+- Monthly request volume.
+- Repeated-prefix share.
+- Quality requirements.
+- Available pricing information.
 
-- `localStorage` preserves workload configurations and descriptions between visits on the same browser.
+It filters out the current model and preview models, evaluates eligible alternatives, retains cheaper alternatives, sorts by estimated cost, and returns up to three recommendations.
 
-**Supabase PostgreSQL**
+## 7. Database and Report Architecture
 
-- Stores generated report snapshots.
-- Stores submitted lead information.
-- Uses report identifiers to retrieve previously generated reports.
+Supabase is used for persistent report storage.
 
-Public report links provide access to saved analysis results. Users should not include confidential information in publicly accessible reports.
+The report workflow allows the application to preserve a snapshot of workload analysis, including:
+- Workload details.
+- Current estimated cost.
+- Optimized estimated cost.
+- Monthly savings.
+- Recommended model information.
+- Overall expenditure and savings summaries.
 
-## 8. External Services
+The public report page retrieves the saved report using its identifier and presents the analysis in a structured format.
 
-### Groq
+This separates report presentation from the original workload-entry session.
 
-Used for natural-language workload extraction and AI-assisted help.
+## 8. Email and Lead Integration
 
-### Supabase
+The application includes Resend as its email integration dependency and provides a dedicated lead API route.
 
-Provides persistent PostgreSQL storage through the Supabase client.
+These integrations support the platform's lead and email-related workflows.
 
-### Resend
+## 9. Project Directory Structure
 
-Handles transactional emails containing report links.
-
-### Vercel
-
-Hosts the deployed Next.js application and its server-side API routes.
-
-## 9. Security and Validation
-
-The application uses several safeguards:
-
-- Server-side API keys are accessed through environment variables.
-- Zod validates structured requests and AI extraction responses.
-- Workload fields are checked before cost analysis.
-- Public report data is stored separately from lead contact details.
-- The lead endpoint includes basic request rate limiting.
-- Input length restrictions are applied to AI workload descriptions.
-
-The current in-memory rate limiter has serverless deployment limitations and should not be treated as globally persistent abuse protection.
-
-## 10. Architectural Decisions
-
-**Why Next.js?**
-
-Next.js provides frontend rendering and backend API routes in one application, reducing the need to maintain separate frontend and backend deployments.
-
-**Why TypeScript?**
-
-TypeScript helps maintain consistent workload structures and makes calculation and API logic easier to reason about.
-
-**Why separate AI extraction from cost calculation?**
-
-AI is useful for interpreting natural-language descriptions, but financial calculations require predictable and reproducible logic. Separating the two reduces reliance on AI-generated numerical estimates.
-
-**Why Supabase?**
-
-Supabase provides PostgreSQL storage for reports and leads without requiring a separately managed database server.
-
-## 11. Report export and sharing
-
-The result page posts report data to `app/reports/route.ts`. The route validates workload and total values, inserts `public_data` into a Supabase `reports` table and returns a UUID and `/report/[id]` URL.
-
-`app/report/[id]/page.tsx` retrieves the snapshot through `app/api/reports/[id]/route.ts` and renders it to a public page. `components/SaveReportButton.tsx` can collect an email and optional lead fields, then calls `app/api/leads/route.ts`, which stores lead details and sends a report-link email with Resend.
-
-The application currently provides a saved and emailed share link. It does not generate PDF or CSV downloads.
-
-## 12. User guide
-
-1. Open the application and select **Analyze My LLM Costs**.
-2. On `/workload`, enter workload details manually or paste a description.
-3. If using extraction, wait for the proposed fields and review all values marked as inferred.
-4. Correct the provider, model, monthly requests, token counts, task type, quality preference and share percentages.
-5. Submit the workloads. The form validates required values before opening `/result`.
-6. Review current monthly spend, estimated recommended spend and monthly/annual savings.
-7. Inspect each workload and compare current and recommended costs.
-8. Save the analysis and, if desired, enter an email to receive a shareable report link.
-
-## 13. Simple architecture diagram
-
-```mermaid
-flowchart LR
-    U[User] --> W[Workload page]
-    W -->|Manual input| F[WorkloadForm]
-    W -->|Plain-language description| I[/API intake/]
-    I --> G[Groq API]
-    G --> I
-    I --> F
-    F -->|Validated local workload| L[(Browser localStorage)]
-    L --> R[Result dashboard]
-    R --> C[Cost calculator]
-    P[Pricing catalogue] --> C
-    C --> R
-    R -->|Save report| S[/Reports API/]
-    S --> DB[(Supabase)]
-    R -->|Email request| E[/Leads API/]
-    E --> DB
-    E --> M[Resend]
-    DB --> RP[Public report page]
+```text
+meterline-optimizer/
+│
+├── app/
+│   ├── api/
+│   │   ├── help/
+│   │   │   └── route.ts
+│   │   ├── intake/
+│   │   │   └── route.ts
+│   │   ├── leads/
+│   │   │   └── route.ts
+│   │   └── reports/
+│   │       └── [id]/
+│   │           └── route.ts
+│   │
+│   ├── report/
+│   │   └── [id]/
+│   │       └── page.tsx
+│   ├── reports/
+│   │   └── route.ts
+│   ├── result/
+│   │   └── page.tsx
+│   ├── workload/
+│   │   └── page.tsx
+│   ├── globals.css
+│   ├── layout.tsx
+│   └── page.tsx
+│
+├── components/
+│   ├── Navbar.tsx
+│   ├── SaveReportButton.tsx
+│   └── WorkloadForm.tsx
+│
+├── lib/
+│   ├── calculateCosts.ts
+│   ├── pricing.ts
+│   └── supabaseAdmin.ts
+│
+├── public/
+├── screenshots/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+│
+├── ARCHITECTURE.md
+├── README.md
+├── TESTS.md
+└── package.json
 ```
 
-## 14. Current limitations and future work
+## 10. Deployment and Continuous Integration
 
-Potential improvements include:
+The repository includes a GitHub Actions workflow at `.github/workflows/ci.yml`.
 
-- Stronger persistent rate limiting.
-- Expanded and continuously verified provider pricing coverage.
-- More comprehensive model quality benchmarks.
-- Verified batch-processing and committed-capacity pricing support.
-- Automated test coverage for API routes and cost calculations.
-- Dynamic social sharing metadata for public reports.
-- More advanced reporting and optimization analytics.
+The workflow runs when changes are pushed to or submitted through a pull request targeting the main branch.
 
-Meterline is an evolving cost-analysis tool. Its estimates depend on the accuracy and freshness of its pricing catalogue and the workload information supplied by users.
+Its pipeline includes:
+
+1. Repository checkout.
+2. Node.js environment setup.
+3. Dependency installation using `npm ci`.
+4. ESLint validation.
+5. Next.js production build.
+
+Supabase credentials are supplied to the production-build step through GitHub repository secrets.
+
+## 11. Security and Configuration
+
+Sensitive service credentials are managed through environment variables rather than being embedded directly in application source code.
+
+The application uses server-side integrations for services that require privileged credentials, including Supabase administration.
+
+The intake API also validates structured data before returning it to the frontend.
+
+## 12. Architecture Summary
+
+Meterline Optimizer brings together an interactive workload-management interface, AI-assisted information extraction, a modular cost-calculation engine, quality-aware model recommendations, persistent report storage, and a continuous-integration workflow.
+
+The modular separation of pages, reusable components, API handlers, pricing data, and calculation logic makes the platform easier to maintain and extend.
+
+**Primary architecture:** Next.js App Router with React frontend, server-side API routes, modular TypeScript business logic, Groq AI integration, and Supabase-backed report persistence.
