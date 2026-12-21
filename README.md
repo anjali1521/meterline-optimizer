@@ -36,7 +36,7 @@ Configure AI workloads manually or describe your application in natural language
 
 View estimated spending, potential savings, and workload-level cost insights.
 
-![Cost Analysis Dashboard](screenshots/Cost-top.png)
+![Cost Analysis Dashboard](screenshots/cost-top.png)
 
 ### 04. Model Comparison
 
@@ -116,25 +116,25 @@ Users can:
       Manual Entry / AI Intake
                |
                v
-        Groq JSON Extraction
+       Groq JSON Extraction
                |
                v
-          Zod Validation
+         Zod Validation
                |
                v
-           User Review
+          User Review
                |
                v
-         Cost Calculation
+        Cost Calculation
                |
                v
-       Model Recommendations
+      Model Recommendations
                |
                v
-        Results Dashboard
+       Results Dashboard
                |
                v
-        Save & Share Report
+       Save & Share Report
 ```
 
 ---
@@ -206,6 +206,18 @@ The dashboard provides:
 - Associate optional lead information with a report.
 - Send report links through Resend.
 
+### 8. AI Intake Protection
+
+The AI-assisted intake endpoint includes server-side safeguards designed to reduce automated usage and control unexpected API consumption.
+
+- **IP-based rate limiting:** Up to 5 intake requests per 10 minutes using Upstash Redis.
+- **Daily usage reservation:** Reserves $0.05 per AI request against a $5 daily reservation limit.
+- **Request-count limit:** An additional daily limit of 100 intake requests.
+- **Output limit:** Groq completion output is capped at 1,500 tokens per request.
+- **Server-side API access:** Groq credentials remain on the server.
+
+The daily budget is reservation-based, not a live measurement of actual provider charges. These controls are intended to limit usage; actual billing should still be monitored through the provider.
+
 ---
 
 ## 🛠️ Technology Stack
@@ -220,6 +232,7 @@ The dashboard provides:
 | AI Integration | Groq API | Natural-language workload extraction and help |
 | Database | Supabase PostgreSQL | Report and lead storage |
 | Email | Resend | Report-link email delivery |
+| Rate Limiting | Upstash Redis | Shared server-side intake rate limiting and daily usage reservations |
 | Testing | Vitest | Automated cost-engine tests |
 | CI | GitHub Actions | Automated testing, linting, and builds |
 | Deployment | Vercel | Application hosting |
@@ -261,7 +274,9 @@ meterline-optimizer/
 ├── lib/
 │   ├── calculateCosts.ts
 │   ├── pricing.ts
-│   └── supabaseAdmin.ts
+│   ├── supabaseAdmin.ts
+│   ├── rateLimit.ts
+│   └── usageBudget.ts
 │
 ├── tests/
 │   └── calculateCosts.test.ts
@@ -278,9 +293,23 @@ meterline-optimizer/
 │   └── workflows/
 │       └── ci.yml
 │
-├── public/
+├── ARCHITECTURE.md
+├── BENCHMARKS.md
+├── BUILD_LOG.md
+├── CUSTOMER_CONVERSATIONS.md
+├── DECISIONS.md
+├── GTM.md
+├── LANDING_COPY.md
+├── METRICS.md
+├── MODEL_TIERS.md
+├── PRICING_SOURCES.md
+├── PROMPTS.md
+├── RETRO.md
+├── TESTS.md
+├── UNIT_ECONOMICS.md
 ├── README.md
-└── package.json
+├── package.json
+└── package-lock.json
 ```
 
 ---
@@ -296,6 +325,7 @@ Make sure you have:
 - A Groq API key for AI-assisted extraction and help.
 - A Supabase project for report and lead storage.
 - A Resend API key and verified sender for email delivery.
+- An Upstash Redis database for intake rate limiting and usage reservations.
 
 ### 1. Clone the Repository
 
@@ -329,9 +359,12 @@ RESEND_API_KEY=your-resend-api-key
 RESEND_FROM_EMAIL=your-verified-sender-address
 
 NEXT_PUBLIC_APP_URL=http://localhost:3000
+
+UPSTASH_REDIS_REST_URL=your-upstash-rest-url
+UPSTASH_REDIS_REST_TOKEN=your-upstash-rest-token
 ```
 
-**Security note:** Never expose your Groq API key, Resend API key, or Supabase service-role key in client-side code or public environment variables.
+**Security note:** Never expose your Groq API key, Resend API key, Supabase service-role key, or Upstash token in client-side code or public environment variables. Do not commit `.env.local` to Git.
 
 ### 5. Start the Development Server
 
@@ -493,7 +526,7 @@ The backend uses the Groq Chat Completions API with:
 openai/gpt-oss-20b
 ```
 
-The extraction process requests structured JSON at temperature 0.
+The extraction process requests structured JSON at temperature 0 and limits completion output to 1,500 tokens.
 
 ### Extracted Information
 
@@ -523,6 +556,28 @@ The workload form:
 - Avoids automatically treating unknown numerical values as zero.
 
 AI extraction is an assistance feature. Users should review proposed values before relying on the resulting estimates.
+
+---
+
+## 🔐 API Protection and Usage Controls
+
+The AI intake endpoint uses Upstash Redis to maintain shared usage counters across serverless requests.
+
+### Request Rate Limiting
+
+The configured sliding-window limiter allows up to five requests per IP address within ten minutes.
+
+### Daily Reservation Budget
+
+Each accepted reservation increments the daily counter by $0.05. The endpoint blocks further requests once the $5 reservation threshold is exceeded.
+
+An additional limit of 100 requests per day is applied.
+
+### Completion Limit
+
+The Groq request uses a maximum completion output of 1,500 tokens.
+
+These protections are applied to AI intake. They should not be interpreted as a universal rate limit across every API route or as an exact provider-billing meter. Actual usage and charges should be monitored separately.
 
 ---
 
@@ -610,8 +665,6 @@ Run the automated tests using:
 npm run test
 ```
 
-<badge color="success">8 automated tests passing</badge>
-
 ### Additional Verification
 
 | Check | Command | Status |
@@ -651,7 +704,7 @@ Current limitations include:
 - Batch and committed-capacity discounts are not calculated.
 - Natural-language extraction can be uncertain and requires user review.
 - Browser localStorage does not provide cross-device account persistence.
-- Lead rate limiting is in-memory and is not globally shared across serverless instances.
+- Daily AI usage protection is reservation-based and does not measure actual provider charges.
 - Comprehensive automated testing of integrations and browser workflows is not yet implemented.
 
 ---
@@ -665,7 +718,7 @@ Potential directions for future development include:
 - Expanding provider and model pricing coverage.
 - Supporting additional provider pricing conditions.
 - Adding server-side workload and account persistence.
-- Improving API monitoring and persistent rate limiting.
+- Improving API monitoring and usage reporting.
 - Expanding automated testing for calculation logic and integrations.
 - Adding additional report export formats.
 - Improving accessibility and mobile experience through further testing.
@@ -696,13 +749,40 @@ Unverified batch and committed-capacity discounts are not included in calculated
 
 Frontend pages, reusable components, API routes, pricing data, and calculation logic are separated to keep the application maintainable.
 
+**Shared usage controls**
+
+Upstash Redis provides shared counters for AI intake rate limiting and daily reservation tracking, rather than relying on process-local counters in serverless deployments.
+
+---
+
+## 📚 Project Documentation
+
+The repository includes supporting documents covering the engineering, product, and business aspects of Meterline:
+
+| Document | Focus |
+|---|---|
+| `ARCHITECTURE.md` | System architecture, data flow, technology choices, and scaling considerations |
+| `BUILD_LOG.md` | Development progress and dated build entries |
+| `DECISIONS.md` | Important engineering and product trade-offs |
+| `RETRO.md` | Project retrospective and lessons learned |
+| `TESTS.md` | Testing approach and test coverage |
+| `PRICING_SOURCES.md` | Model pricing references and source information |
+| `MODEL_TIERS.md` | Model quality-tier classifications and reasoning |
+| `BENCHMARKS.md` | Benchmark research and supporting references |
+| `PROMPTS.md` | AI intake prompt, output schema, and prompt decisions |
+| `GTM.md` | Go-to-market strategy |
+| `UNIT_ECONOMICS.md` | Business model and unit economics assumptions |
+| `CUSTOMER_CONVERSATIONS.md` | Customer discovery conversations and findings |
+| `LANDING_COPY.md` | Product positioning and landing page messaging |
+| `METRICS.md` | Product metrics and measurement framework |
+
 ---
 
 ## 👩‍💻 About the Project
 
 Meterline Optimizer was developed as a practical exploration of AI-assisted application development, LLM pricing, cost estimation, and model comparison.
 
-The project brings together frontend engineering, backend API development, structured data validation, third-party integrations, and financial calculation logic in one application.
+The project brings together frontend engineering, backend API development, structured data validation, third-party integrations, usage controls, and financial calculation logic in one application.
 
 Its central idea is simple:
 
