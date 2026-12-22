@@ -12,6 +12,7 @@ export default function SaveReportButton({ reportData }: Props) {
   const [reportUrl, setReportUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [leadSaved, setLeadSaved] = useState(false);
+  const [reportReady, setReportReady] = useState(false);
   const [error, setError] = useState("");
 
   const [email, setEmail] = useState("");
@@ -49,6 +50,12 @@ export default function SaveReportButton({ reportData }: Props) {
         setReportId(currentReportId);
       }
 
+      const fullUrl =
+        `${window.location.origin}/report/${currentReportId}`;
+
+      setReportUrl(fullUrl);
+      setReportReady(true);
+
       const leadResponse = await fetch("/api/leads", {
         method: "POST",
         headers: {
@@ -71,10 +78,6 @@ export default function SaveReportButton({ reportData }: Props) {
         );
       }
 
-      const fullUrl =
-        `${window.location.origin}/report/${currentReportId}`;
-
-      setReportUrl(fullUrl);
       setLeadSaved(true);
     } catch (err) {
       setError(
@@ -98,7 +101,7 @@ export default function SaveReportButton({ reportData }: Props) {
 
   return (
     <div className="mt-6 rounded-2xl border border-indigo-400/20 bg-slate-900/70 p-5">
-      {!leadSaved ? (
+      {!reportReady ? (
         <>
           <h3 className="text-lg font-semibold text-white">
             Get your optimization report
@@ -190,8 +193,8 @@ export default function SaveReportButton({ reportData }: Props) {
             </p>
           </form>
         </>
-      ) : (
-        <div className="space-y-4">
+           ) : leadSaved ? (
+        <div className="mx-auto w-full max-w-xl space-y-4 rounded-2xl border border-emerald-500/20 bg-slate-900/70 p-5 sm:p-6">
           <div>
             <h3 className="text-lg font-semibold text-emerald-400">
               Your report is ready!
@@ -202,21 +205,54 @@ export default function SaveReportButton({ reportData }: Props) {
             </p>
           </div>
 
-          <div className="break-all rounded-lg border border-white/10 bg-slate-950 p-3 text-sm text-indigo-300">
-            {reportUrl}
-          </div>
+          <input
+            type="text"
+            readOnly
+            value={reportUrl}
+            onClick={(e) => e.currentTarget.select()}
+            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-emerald-300 outline-none transition focus:border-emerald-500"
+          />
 
           <button
+            type="button"
             onClick={copyLink}
-            className="rounded-xl bg-emerald-600 px-5 py-2.5 font-medium text-white hover:bg-emerald-500"
+            className="cursor-pointer rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-500 hover:shadow-emerald-500/20 active:translate-y-0 active:scale-95"
           >
-            Copy report link
+            Copy Report Link
           </button>
         </div>
-      )}
+      ) : (
+        <div className="mx-auto w-full max-w-xl space-y-4 rounded-2xl border border-emerald-500/20 bg-slate-900/70 p-5 sm:p-6">
+          <div>
+            <h3 className="text-lg font-semibold text-white">
+              Your report is saved!
+            </h3>
 
-      {error && (
-        <p className="mt-3 text-sm text-red-400">{error}</p>
+            <p className="mt-1 text-sm text-slate-400">
+              Email delivery is currently unavailable. You can still access your report using this link.
+            </p>
+          </div>
+
+          <input
+            type="text"
+            readOnly
+            value={reportUrl}
+            onClick={(e) => e.currentTarget.select()}
+            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-emerald-300 outline-none transition focus:border-emerald-500"
+          />
+
+          <button
+            type="button"
+            onClick={copyLink}
+            className="cursor-pointer rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-500 hover:shadow-emerald-500/20 active:translate-y-0 active:scale-95"
+          >
+            Copy Report Link
+          </button>
+
+          {error && (
+            <p className="text-sm text-rose-400">{error}</p>
+          )}
+        </div>
       )}
     </div>
   );
